@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_rlj2a")
-next_level_path = "uid://cmt2hvomaceev"
+next_level_path = "uid://bawc3xdwl8bs"
 slimes_count = 16
 glow_time = 2.0
 pick_glow_interval = 3.0

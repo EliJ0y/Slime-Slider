@@ -2,11 +2,16 @@ extends Node2D
 
 #reusing code from game_manager.gd
 @export var level_settings: levels_resource
-@onready var slimes_parent_node: Node = $Slimes
+@onready var slimes_parent_node_1: Node2D = $"Slimes Ver 1"
+@onready var slimes_parent_node_2: Node2D = $"Slimes Ver 2"
+@onready var slimes_parent_node_3: Node2D = $"Slimes Ver 3"
+var current_parent: Node2D
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
 @onready var tutorial_text: Label = $"CanvasLayer/Tutorial Text"
-@onready var slime_7: CharacterBody2D = $Slimes/Slime7
+@onready var slime_7: CharacterBody2D = $"Slimes Ver 1/Slime7"
+@onready var slime_15: CharacterBody2D = $"Slimes Ver 2/Slime15"
+@onready var slime_13: CharacterBody2D = $"Slimes Ver 3/Slime13"
 
 var grid: Array = []
 @onready var cell_size = level_settings.cell_size
@@ -39,17 +44,28 @@ var sameification_used = false
 var time_stop_used = false
 var slip_n_slide_used = false
 
+var sameification_hint_shown = false
+var time_stop_hint_shown = false
+var slip_n_slide_hint_shown = false
+
+var tutorial_stage = 1
+var glow_cycle_paused = false
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	#NECESSARY as just making it not visible doesnt remove the collisions
+	remove_child(slimes_parent_node_2)
+	remove_child(slimes_parent_node_3)
+	current_parent = slimes_parent_node_1
+	
 	setup_grid()
-	for slime in slimes_parent_node.get_children():
+	for slime in current_parent.get_children():
 		register_slime(slime)
 	rebuild_grid()
 	
 	$"CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
-	update_powerups_ui()
 	
 	await get_tree().create_timer(1.0).timeout
 	slime_7.glow_time = 9999
@@ -61,8 +77,52 @@ func _ready() -> void:
 	if !slime_selected:
 		tutorial_text.text = "Click on the \nglowing slime"
 
+func second_grid():
+	glow_cycle_paused = true
+	slime_selected = false
+	controlled_slime = null
+	current_parent = slimes_parent_node_2
+	slimes.clear()
+	remove_child(slimes_parent_node_1)
+	add_child(slimes_parent_node_2)
+	slimes_parent_node_2.visible = true
+	
+	setup_grid()
+	for slime in slimes_parent_node_2.get_children():
+		register_slime(slime)
+	rebuild_grid()
+	
+	await get_tree().create_timer(1.0).timeout
+	slime_15.glow_time = 9999
+	slime_15.slime_glowing()
+	
+	if !slime_selected:
+		tutorial_text.text = "Click on the \nglowing slime"
+
+func third_grid():
+	glow_cycle_paused = true
+	slime_selected = false
+	controlled_slime = null
+	current_parent = slimes_parent_node_3
+	slimes.clear()
+	remove_child(slimes_parent_node_2)
+	add_child(slimes_parent_node_3)
+	slimes_parent_node_3.visible = true
+	
+	setup_grid()
+	for slime in slimes_parent_node_3.get_children():
+		register_slime(slime)
+	rebuild_grid()
+	
+	await get_tree().create_timer(1.0).timeout
+	slime_13.glow_time = 9999
+	slime_13.slime_glowing()
+	
+	if !slime_selected:
+		tutorial_text.text = "Click on the \nglowing slime"
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	#writing the funcs for the effects of each powerup later
 	if event.is_action_pressed("sameification"):
 		use_sameification()
 	elif event.is_action_pressed("time_stop"):
@@ -78,29 +138,45 @@ func update_powerups_ui():
 func _process(delta: float) -> void:
 	update_powerups_ui()
 	
-	if powerups["sameification"] == 1 and not sameification_used:
+	if time_stopped:
+		time_stop_left -= delta
+		if time_stop_left <= 0:
+			end_time_stop()
+	
+	if tutorial_stage == 1 and powerups["sameification"] == 1 and not sameification_used and not sameification_hint_shown:
+		sameification_hint_shown = true
 		tutorial_text.text = "You earned one use of\nSameification!"
-		await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(2.0).timeout
 		tutorial_text.text = "Control a slime then\npress the 'Q' key\nor the icon to try it!"
-	if sameification_used:
+	if sameification_used and tutorial_stage == 1:
 		tutorial_text.text = "An easy match, right?\nOn to the next!"
+		tutorial_stage = 2
+		await get_tree().create_timer(3.0).timeout
+		second_grid()
 	
-	if powerups["time_stop"] == 1 and not time_stop_used:
+	if tutorial_stage == 2 and powerups["time_stop"] == 1 and not time_stop_used and not time_stop_hint_shown:
+		time_stop_hint_shown = true
+		glow_cycle_paused = false
 		tutorial_text.text = "You got one use of\nTime Stop!"
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(2.0).timeout
 		tutorial_text.text = "Press the 'E' key\nor the icon to try it!"
-	if time_stop_used:
-		tutorial_text.text = "Quite some extra time\nOn to the next!"
+	if time_stop_used and not time_stopped and tutorial_stage == 2:
+		tutorial_text.text = "Gives some extra time\nOn to the next!"
+		tutorial_stage = 3
+		await get_tree().create_timer(3.0).timeout
+		third_grid()
 	
-	if powerups["slip_n_slide"] == 1 and not slip_n_slide_used:
+	if tutorial_stage == 3 and powerups["slip_n_slide"] == 1 and not slip_n_slide_used and not slip_n_slide_hint_shown:
+		slip_n_slide_hint_shown = true
+		glow_cycle_paused = false
 		tutorial_text.text = "You got one use of\nSlip N' Slide!"
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(2.0).timeout
 		tutorial_text.text = "Press the 'R' key\nor the icon to try it!"
-	if slip_n_slide_used:
-		tutorial_text.text = "Gotta go fast!\nAll three power-ups done"
-		await get_tree().create_timer(1.0).timeout
+	if slip_n_slide_used and tutorial_stage == 3:
+		tutorial_text.text = "Gotta go fast!\nAll power-ups done"
+		await get_tree().create_timer(5.0).timeout
 		tutorial_text.text = "Tutorials completed!\nOn to the game!"
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(2.0).timeout
 		finish_tutorial()
 
 
@@ -125,14 +201,14 @@ func create_slime(column: int, row: int):
 	var new_slime = slime_prefab.instantiate()
 	new_slime.position = cell_positions(column, row)
 	new_slime.slime_colour = randi_range(0, new_slime.slime_colours.size() - 1)
-	slimes_parent_node.add_child(new_slime)
+	current_parent.add_child(new_slime)
 	register_slime(new_slime)
 	return new_slime
 
 
 func on_slime_moved():
 	rebuild_grid()
-	await resolve_matches()
+	await after_board_change()
 
 	if matches_made >= 1 and !random_glow_started:
 		random_glow_started = true
@@ -170,7 +246,12 @@ func on_slime_clicked():
 		
 		if !slime_selected:
 			slime_selected = true
-			tutorial_text.text = "Make a match of\nfour in a row"
+			if tutorial_stage == 1:
+				tutorial_text.text = "Make a match of\nfour in a row"
+			if tutorial_stage == 2:
+				tutorial_text.text = "Make a match in\na 'T' shape"
+			if tutorial_stage == 3:
+				tutorial_text.text = "Make a match in\nan 'arrow tip' shape"
 		await get_tree().create_timer(2.0).timeout
 
 func on_slime_stopped_glowing(slime):
@@ -179,9 +260,11 @@ func on_slime_stopped_glowing(slime):
 		controlled_slime = null
 
 func pick_glowing_slime(only_when_none_glowing: bool = false):
-	if resolving_slimes:
+	if resolving_slimes or glow_cycle_paused:
 		return
-	var not_glowing_slimes = slimes.filter(func(slime): return not slime.is_glowing)
+	if only_when_none_glowing and slimes.any(func(slime): return slime.is_glowing):
+		return
+	var not_glowing_slimes = slimes.filter(func(slime): return not slime.is_glowing and not slime.is_locked)
 	if not_glowing_slimes.is_empty():
 		return
 	not_glowing_slimes.pick_random().slime_glowing()
@@ -189,7 +272,7 @@ func pick_glowing_slime(only_when_none_glowing: bool = false):
 func glowing_slime_cycle():
 	while not tutorial_finished:
 		await get_tree().create_timer(level_settings.pick_glow_interval).timeout
-		pick_glowing_slime()
+		pick_glowing_slime(time_stopped or slip_n_slide)
 
 
 func find_matches() -> Array:
@@ -215,6 +298,9 @@ func find_matches() -> Array:
 	return matched_slimes_groups
 
 func scan_slimes(slime, colours_adjacent: Array, matched_slimes_groups: Array) -> Array:
+	if slime == null:
+		save_colours_adjacent(colours_adjacent, matched_slimes_groups)
+		return []
 	#checks if theres nothing or if the colours match
 	if colours_adjacent.is_empty() or slime.slime_colour == colours_adjacent[0].slime_colour:
 		colours_adjacent.append(slime)
@@ -451,7 +537,6 @@ func apply_powerups(earned_powerups: Array, matched_slimes: Array):
 			"big_cross":
 				matches_made += (maxi(level_settings.grid_columns, level_settings.grid_rows) - 1)
 				add_cells_to_clear(get_all_cells(), matched_slimes)
-	update_powerups_ui()
 
 #adds slimes that were part of special matches to be cleared
 func add_cells_to_clear(cells: Array, matched_slimes: Array):
@@ -483,7 +568,6 @@ func use_sameification():
 			b_slime.set_colours_same(controlled_slime.slime_colour)
 			powerups["sameification"] -= 1
 			sameification_used = true
-			update_powerups_ui()
 			await after_board_change()
 			return
 
@@ -494,7 +578,6 @@ func use_time_stop():
 	
 	powerups["time_stop"] -= 1
 	time_stop_used = true
-	update_powerups_ui()
 	time_stopped = true
 	time_stop_left = 10.0
 	$"CanvasLayer/Power-ups/Time Stop/Time Stop Panel".visible = true
@@ -538,7 +621,6 @@ func use_slip_n_slide():
 	
 	powerups["slip_n_slide"] -= 1
 	slip_n_slide_used = true
-	update_powerups_ui()
 	slip_n_slide = true
 	set_speed(1.5)
 	$"CanvasLayer/Power-ups/Slip N' Slide/Slip N' Slide Panel".visible = true
@@ -590,10 +672,11 @@ func finish_tutorial():
 		controlled_slime.unselect_slime()
 	
 	await get_tree().create_timer(2.0).timeout
+	$"CanvasLayer/Tutorial Text".visible = false
 	$"Tutorial End Screen".visible = true
 
 func _on_replay_button_pressed() -> void:
 	get_tree().reload_current_scene()
 
-func _on_next_level_button_pressed() -> void:
+func _on_level_1_button_pressed() -> void:
 	get_tree().change_scene_to_file(level_settings.next_level_path)
