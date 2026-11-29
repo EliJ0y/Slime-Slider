@@ -49,7 +49,6 @@ var time_stop_used = false
 var slip_n_slide_used = false
 
 var tutorial_stage = 1
-var setup_next_grid = false
 var grid_transitioning = false
 
 # Called when the node enters the scene tree for the first time.
@@ -80,7 +79,6 @@ func _ready() -> void:
 
 func second_grid():
 	matches_made = 0
-	setup_next_grid = false
 	slime_selected = false
 	controlled_slime = null
 	random_glow_started = false
@@ -105,7 +103,6 @@ func second_grid():
 
 func third_grid():
 	matches_made = 0
-	setup_next_grid = false
 	slime_selected = false
 	controlled_slime = null
 	random_glow_started = false
@@ -157,7 +154,7 @@ func _process(delta: float) -> void:
 		if tutorial_stage == 1 and not sameification_used:
 			tutorial_text.text = "Control a slime then\npress the 'Q' key\nor the icon to try it!"
 	if sameification_used and tutorial_stage == 1 and not grid_transitioning:
-		grid_transitioning = true
+		grid_transitioning = true 
 		tutorial_text.text = "Gives an easy match\nOn to the next!"
 		await get_tree().create_timer(3.0).timeout
 		tutorial_stage = 2
