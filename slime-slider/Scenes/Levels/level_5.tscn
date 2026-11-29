@@ -3750,6 +3750,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_n01f5")
 metadata/_edit_use_anchors_ = true
 
 [node name="End Screen" parent="." unique_id=739753762 instance=ExtResource("4_wakwf")]
+visible = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=643078471]
 position = Vector2(288, 512)

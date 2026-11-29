@@ -54,7 +54,6 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
-	powerups["slip_n_slide"] += 1
 	update_powerups_ui()
 	
 	find_grid_gaps()
