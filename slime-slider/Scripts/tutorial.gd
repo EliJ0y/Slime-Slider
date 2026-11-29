@@ -294,7 +294,7 @@ func finish_tutorial():
 	
 	await get_tree().create_timer(2.0).timeout
 	$"CanvasLayer/Tutorial Text".visible = false
-	$"Tutorial End Screen".visible = true
+	$"CanvasLayer/Tutorial End Screen".visible = true
 
 func _on_replay_button_pressed() -> void:
 	get_tree().reload_current_scene()

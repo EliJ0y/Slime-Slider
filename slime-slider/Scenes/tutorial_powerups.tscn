@@ -2706,11 +2706,11 @@ anchor_bottom = 9.166667
 theme_override_styles/panel = SubResource("StyleBoxFlat_uetqb")
 metadata/_edit_use_anchors_ = true
 
-[node name="Tutorial End Screen" type="Node2D" parent="." unique_id=157848558]
+[node name="Tutorial End Screen" type="Node2D" parent="CanvasLayer" unique_id=157848558]
 visible = false
 z_index = 1
 
-[node name="Panel" type="Panel" parent="Tutorial End Screen" unique_id=1645159934]
+[node name="Panel" type="Panel" parent="CanvasLayer/Tutorial End Screen" unique_id=1645159934]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -2719,7 +2719,7 @@ offset_bottom = 1024.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Tutorial End Text" type="Label" parent="Tutorial End Screen" unique_id=1411587343]
+[node name="Tutorial End Text" type="Label" parent="CanvasLayer/Tutorial End Screen" unique_id=1411587343]
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 16.0
@@ -2731,7 +2731,7 @@ theme_override_font_sizes/font_size = 80
 text = "Tutorial Done!"
 horizontal_alignment = 1
 
-[node name="Replay Button" type="Button" parent="Tutorial End Screen" unique_id=909623978]
+[node name="Replay Button" type="Button" parent="CanvasLayer/Tutorial End Screen" unique_id=1945795584]
 offset_left = 160.0
 offset_top = 422.0
 offset_right = 416.0
@@ -2739,10 +2739,10 @@ offset_bottom = 540.0
 theme_override_font_sizes/font_size = 60
 text = "Replay"
 
-[node name="Level 1 Button" type="Button" parent="Tutorial End Screen" unique_id=2139227120]
-offset_left = 153.5
+[node name="Level 1 Button" type="Button" parent="CanvasLayer/Tutorial End Screen" unique_id=1918867978]
+offset_left = 160.0
 offset_top = 574.0
-offset_right = 423.5
+offset_right = 416.0
 offset_bottom = 692.0
 theme_override_font_sizes/font_size = 60
 text = "Level 1"
@@ -2760,5 +2760,5 @@ position = Vector2(-320, 144)
 tile_map_data = PackedByteArray("AAAyACkAAAATABoAAAAzACgAAAAUABoAAAAzACkAAAAQABoAAAA0ACgAAAAIABgAAAA0ACkAAAAIABkAAAA1ACgAAAAJABgAAAA1ACkAAAAJABkAAAA2ACgAAAASABoAAAA2ACkAAAATABoAAAAWADIAAAAVAAoAAAAWADMAAAAVAAoAAAAWADQAAAAVAAsAAAAXADIAAAAWAAoAAAAXADMAAAAWAAoAAAAXADQAAAAWAAsAAAAYADIAAAAWAAoAAAAYADMAAAAWAAoAAAAYADQAAAAWAAsAAAAZADIAAAAWAAoAAAAZADMAAAAWAAoAAAAZADQAAAAWAAsAAAAaADIAAAAWAAoAAAAaADMAAAAWAAoAAAAaADQAAAAWAAsAAAAbADIAAAAWAAoAAAAbADMAAAAWAAoAAAAbADQAAAAWAAsAAAAcADIAAAAWAAoAAAAcADMAAAAWAAoAAAAcADQAAAAWAAsAAAAdADIAAAAWAAoAAAAdADMAAAAWAAoAAAAdADQAAAAWAAsAAAAeADIAAAAWAAoAAAAeADMAAAAWAAoAAAAeADQAAAAWAAsAAAAfADIAAAAWAAoAAAAfADMAAAAWAAoAAAAfADQAAAAWAAsAAAAgADIAAAAWAAoAAAAgADMAAAAWAAoAAAAgADQAAAAWAAsAAAAhADIAAAAWAAoAAAAhADMAAAAWAAoAAAAhADQAAAAWAAsAAAAiADIAAAAWAAoAAAAiADMAAAAWAAoAAAAiADQAAAAWAAsAAAAjADIAAAAWAAoAAAAjADMAAAAWAAoAAAAjADQAAAAWAAsAAAAkADIAAAAWAAoAAAAkADMAAAAWAAoAAAAkADQAAAAWAAsAAAAlADIAAAAWAAoAAAAlADMAAAAWAAoAAAAlADQAAAAWAAsAAAAmADIAAAAXAAoAAAAmADMAAAAXAAoAAAAmADQAAAAXAAsAAAA3ACkAAAAUABoAAAA0ACcAAAAUABoAAAA1ACcAAAAQABoAAAAwAP7/AAAVABUAAAAwAP//AAAVABYAAAAxAP7/AAAWABUAAAAxAP//AAAWABYAAAAyAP7/AAAXABUAAAAyAP//AAAXABYAAAAzAP7/AAAVABUAAAAzAP//AAAVABYAAAA0AP7/AAAWABUAAAA0AP//AAAWABYAAAA1AP7/AAAXABUAAAA1AP//AAAXABYAAAAxACoAAAAUABoAAAAWADEAAAAVAAkAAAAXADEAAAAWAAkAAAAYADEAAAAWAAkAAAAZADEAAAAWAAkAAAAaADEAAAAWAAkAAAAbADEAAAAWAAkAAAAcADEAAAAWAAkAAAAdADEAAAAWAAkAAAAeADEAAAAWAAkAAAAfADEAAAAWAAkAAAAgADEAAAAWAAkAAAAhADEAAAAWAAkAAAAiADEAAAAWAAkAAAAjADEAAAAWAAkAAAAkADEAAAAWAAkAAAAlADEAAAAWAAkAAAAmADEAAAAXAAkAAAAwAAAAAAAVABcAAAAwAAEAAAAVABUAAAAwAAIAAAAVABYAAAAwAAMAAAAVABcAAAAxAAAAAAAWABcAAAAxAAEAAAAWABUAAAAxAAIAAAAWABYAAAAxAAMAAAAWABcAAAAyAAAAAAAXABcAAAAyAAEAAAAXABUAAAAyAAIAAAAXABYAAAAyAAMAAAAXABcAAAAzAAAAAAAVABcAAAAzAAEAAAAVABUAAAAzAAIAAAAVABYAAAAzAAMAAAAVABcAAAA0AAAAAAAWABcAAAA0AAEAAAAWABUAAAA0AAIAAAAWABYAAAA0AAMAAAAWABcAAAA1AAAAAAAXABcAAAA1AAEAAAAXABUAAAA1AAIAAAAXABYAAAA1AAMAAAAXABcAAAAyACoAAAARABoAAAAzACoAAAAOABoAAAA0ACoAAAAPABoAAAA0ACsAAAATABoAAAA1ACoAAAAMABoAAAA1ACsAAAASABoAAAA2ACoAAAANABoAAAA3ACgAAAAUABoAAAAXAAQAAAATABcAAAAXAAUAAAAGABUAAAAXAAYAAAAGABYAAAAYAAUAAAAHABUAAAAWAAUAAAATABcAAAAXAAcAAAATABcAAAAYAAYAAAAHABYAAAAZAAYAAAATABcAAAA=")
 tile_set = SubResource("TileSet_p1f1o")
 
-[connection signal="pressed" from="Tutorial End Screen/Replay Button" to="." method="_on_replay_button_pressed"]
-[connection signal="pressed" from="Tutorial End Screen/Level 1 Button" to="." method="_on_level_1_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/Tutorial End Screen/Replay Button" to="." method="_on_replay_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/Tutorial End Screen/Level 1 Button" to="." method="_on_level_1_button_pressed"]

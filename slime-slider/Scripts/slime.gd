@@ -41,13 +41,14 @@ func get_input():
 		return
 	var direction = Vector2i.ZERO
 	
-	if Input.is_action_pressed("up"):
+	#don't allow holding down the keys
+	if Input.is_action_just_pressed("up"):
 		direction = Vector2i.UP
-	elif Input.is_action_pressed("down"):
+	elif Input.is_action_just_pressed("down"):
 		direction = Vector2i.DOWN
-	elif Input.is_action_pressed("left"):
+	elif Input.is_action_just_pressed("left"):
 		direction = Vector2i.LEFT
-	elif Input.is_action_pressed("right"):
+	elif Input.is_action_just_pressed("right"):
 		direction = Vector2i.RIGHT
 	
 	if direction != Vector2i.ZERO:

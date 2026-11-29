@@ -40,16 +40,17 @@ var time_stop_left = 0.0
 var slip_n_slide = false
 var speed_multiplier = 1.0
 
-var sameification_used = false
-var time_stop_used = false
-var slip_n_slide_used = false
-
 var sameification_hint_shown = false
 var time_stop_hint_shown = false
 var slip_n_slide_hint_shown = false
 
+var sameification_used = false
+var time_stop_used = false
+var slip_n_slide_used = false
+
 var tutorial_stage = 1
-var glow_cycle_paused = false
+var setup_next_grid = false
+var grid_transitioning = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -78,9 +79,12 @@ func _ready() -> void:
 		tutorial_text.text = "Click on the \nglowing slime"
 
 func second_grid():
-	glow_cycle_paused = true
+	matches_made = 0
+	setup_next_grid = false
 	slime_selected = false
 	controlled_slime = null
+	random_glow_started = false
+	
 	current_parent = slimes_parent_node_2
 	slimes.clear()
 	remove_child(slimes_parent_node_1)
@@ -100,9 +104,12 @@ func second_grid():
 		tutorial_text.text = "Click on the \nglowing slime"
 
 func third_grid():
-	glow_cycle_paused = true
+	matches_made = 0
+	setup_next_grid = false
 	slime_selected = false
 	controlled_slime = null
+	random_glow_started = false
+	
 	current_parent = slimes_parent_node_3
 	slimes.clear()
 	remove_child(slimes_parent_node_2)
@@ -143,38 +150,46 @@ func _process(delta: float) -> void:
 		if time_stop_left <= 0:
 			end_time_stop()
 	
-	if tutorial_stage == 1 and powerups["sameification"] == 1 and not sameification_used and not sameification_hint_shown:
+	if tutorial_stage == 1 and powerups["sameification"] > 0 and not sameification_used and not sameification_hint_shown:
 		sameification_hint_shown = true
 		tutorial_text.text = "You earned one use of\nSameification!"
 		await get_tree().create_timer(2.0).timeout
-		tutorial_text.text = "Control a slime then\npress the 'Q' key\nor the icon to try it!"
-	if sameification_used and tutorial_stage == 1:
-		tutorial_text.text = "An easy match, right?\nOn to the next!"
+		if tutorial_stage == 1 and not sameification_used:
+			tutorial_text.text = "Control a slime then\npress the 'Q' key\nor the icon to try it!"
+	if sameification_used and tutorial_stage == 1 and not grid_transitioning:
+		grid_transitioning = true
+		tutorial_text.text = "Gives an easy match\nOn to the next!"
+		await get_tree().create_timer(3.0).timeout
 		tutorial_stage = 2
-		await get_tree().create_timer(3.0).timeout
-		second_grid()
+		await second_grid()
+		grid_transitioning = false
 	
-	if tutorial_stage == 2 and powerups["time_stop"] == 1 and not time_stop_used and not time_stop_hint_shown:
-		time_stop_hint_shown = true
-		glow_cycle_paused = false
-		tutorial_text.text = "You got one use of\nTime Stop!"
-		await get_tree().create_timer(2.0).timeout
-		tutorial_text.text = "Press the 'E' key\nor the icon to try it!"
-	if time_stop_used and not time_stopped and tutorial_stage == 2:
-		tutorial_text.text = "Gives some extra time\nOn to the next!"
+	if tutorial_stage == 2 and powerups["time_stop"] > 0 and not time_stop_used and not time_stop_hint_shown:
+		if matches_made > 0:
+			time_stop_hint_shown = true
+			tutorial_text.text = "You got one use of\nTime Stop!"
+			await get_tree().create_timer(2.0).timeout
+			if tutorial_stage == 2 and not time_stop_used:
+				tutorial_text.text = "Press the 'E' key\nor the icon to try it!"
+	if time_stop_used and not time_stopped and tutorial_stage == 2 and not grid_transitioning:
+		grid_transitioning = true
+		tutorial_text.text = "Pauses level timers\nOn to the next!"
+		await get_tree().create_timer(3.0).timeout
 		tutorial_stage = 3
-		await get_tree().create_timer(3.0).timeout
-		third_grid()
+		await third_grid()
+		grid_transitioning = false
 	
-	if tutorial_stage == 3 and powerups["slip_n_slide"] == 1 and not slip_n_slide_used and not slip_n_slide_hint_shown:
-		slip_n_slide_hint_shown = true
-		glow_cycle_paused = false
-		tutorial_text.text = "You got one use of\nSlip N' Slide!"
-		await get_tree().create_timer(2.0).timeout
-		tutorial_text.text = "Press the 'R' key\nor the icon to try it!"
-	if slip_n_slide_used and tutorial_stage == 3:
-		tutorial_text.text = "Gotta go fast!\nAll power-ups done"
-		await get_tree().create_timer(5.0).timeout
+	if tutorial_stage == 3 and powerups["slip_n_slide"] > 0 and not slip_n_slide_used and not slip_n_slide_hint_shown:
+		if matches_made > 0:
+			slip_n_slide_hint_shown = true
+			tutorial_text.text = "You got one use of\nSlip N' Slide!"
+			await get_tree().create_timer(2.0).timeout
+			if tutorial_stage == 3 and not slip_n_slide_used:
+				tutorial_text.text = "Press the 'R' key\nor the icon to try it!"
+	if slip_n_slide_used and tutorial_stage == 3 and not grid_transitioning:
+		grid_transitioning = true
+		tutorial_text.text = "Speeds everything up\nAll power-ups done!"
+		await get_tree().create_timer(15.0).timeout
 		tutorial_text.text = "Tutorials completed!\nOn to the game!"
 		await get_tree().create_timer(2.0).timeout
 		finish_tutorial()
@@ -191,9 +206,13 @@ func cell_positions(column: int, row: int) -> Vector2:
 	return Vector2(start_spawn_x + column * cell_size, start_spawn_y + row * cell_size)
 
 func register_slime(slime):
-	slime.get_node("Slime Button").pressed.connect(on_slime_clicked)
-	slime.move_slime_finished.connect(on_slime_moved)
-	slime.stopped_glowing.connect(on_slime_stopped_glowing)
+	var slime_button = slime.get_node("Slime Button")
+	if not slime_button.pressed.is_connected(on_slime_clicked):
+		slime_button.pressed.connect(on_slime_clicked)
+	if not slime.move_slime_finished.is_connected(on_slime_moved):
+		slime.move_slime_finished.connect(on_slime_moved)
+	if not slime.stopped_glowing.is_connected(on_slime_stopped_glowing):
+		slime.stopped_glowing.connect(on_slime_stopped_glowing)
 	slime.glow_time = level_settings.glow_time
 	slimes.append(slime)
 
@@ -210,10 +229,11 @@ func on_slime_moved():
 	rebuild_grid()
 	await after_board_change()
 
-	if matches_made >= 1 and !random_glow_started:
-		random_glow_started = true
-		pick_glowing_slime()
-		glowing_slime_cycle()
+	if tutorial_stage >= 1 and tutorial_stage <= 3:
+		if matches_made >= 1 and !random_glow_started:
+			random_glow_started = true
+			pick_glowing_slime()
+			glowing_slime_cycle()
 
 func rebuild_grid():
 	for column in grid.size():
@@ -260,7 +280,7 @@ func on_slime_stopped_glowing(slime):
 		controlled_slime = null
 
 func pick_glowing_slime(only_when_none_glowing: bool = false):
-	if resolving_slimes or glow_cycle_paused:
+	if resolving_slimes:
 		return
 	if only_when_none_glowing and slimes.any(func(slime): return slime.is_glowing):
 		return
@@ -270,8 +290,10 @@ func pick_glowing_slime(only_when_none_glowing: bool = false):
 	not_glowing_slimes.pick_random().slime_glowing()
 
 func glowing_slime_cycle():
-	while not tutorial_finished:
+	while random_glow_started and not tutorial_finished:
 		await get_tree().create_timer(level_settings.pick_glow_interval).timeout
+		if !random_glow_started:
+			break
 		pick_glowing_slime(time_stopped or slip_n_slide)
 
 
@@ -673,7 +695,7 @@ func finish_tutorial():
 	
 	await get_tree().create_timer(2.0).timeout
 	$"CanvasLayer/Tutorial Text".visible = false
-	$"Tutorial End Screen".visible = true
+	$"CanvasLayer/Tutorial End Screen".visible = true
 
 func _on_replay_button_pressed() -> void:
 	get_tree().reload_current_scene()
