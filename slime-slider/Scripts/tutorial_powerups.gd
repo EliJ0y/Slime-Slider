@@ -53,6 +53,8 @@ var grid_transitioning = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	$"CanvasLayer/Time Left Value".text = "(insert time)"
+	
 	#NECESSARY as just making it not visible doesnt remove the collisions
 	remove_child(slimes_parent_node_2)
 	remove_child(slimes_parent_node_3)
@@ -144,15 +146,19 @@ func _process(delta: float) -> void:
 	
 	if time_stopped:
 		time_stop_left -= delta
+		$"CanvasLayer/Time Left Value".text = "STOPPED: " + str(roundi(time_stop_left))
 		if time_stop_left <= 0:
 			end_time_stop()
+		return
 	
 	if tutorial_stage == 1 and powerups["sameification"] > 0 and not sameification_used and not sameification_hint_shown:
 		sameification_hint_shown = true
 		tutorial_text.text = "You earned one use of\nSameification!"
 		await get_tree().create_timer(2.0).timeout
 		if tutorial_stage == 1 and not sameification_used:
-			tutorial_text.text = "Control a slime then\npress the 'Q' key\nor the icon to try it!"
+			tutorial_text.text = "Control a slime that\nis not at any corner"
+			await get_tree().create_timer(2.0).timeout
+			tutorial_text.text = "Press the 'Q' key\nor the icon to try it!"
 	if sameification_used and tutorial_stage == 1 and not grid_transitioning:
 		grid_transitioning = true 
 		tutorial_text.text = "Gives an easy match\nOn to the next!"
