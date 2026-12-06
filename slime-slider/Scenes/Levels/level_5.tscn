@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="5_doouk"]
 [ext_resource type="Texture2D" uid="uid://b8uwjttw46n53" path="res://Assets/time-stop-icon.png" id="6_0fyhm"]
 [ext_resource type="Texture2D" uid="uid://kygjyo25uws5" path="res://Assets/slip-n-slide-icon.png" id="7_evokg"]
+[ext_resource type="PackedScene" uid="uid://d0g2qtqhppabq" path="res://Scenes/UI/power_up_animation.tscn" id="8_doouk"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iixi8"]
 texture = ExtResource("1_25y23")
@@ -3748,6 +3749,8 @@ anchor_right = 1.0
 anchor_bottom = 9.166667
 theme_override_styles/panel = SubResource("StyleBoxFlat_n01f5")
 metadata/_edit_use_anchors_ = true
+
+[node name="Power-up Animation" parent="." unique_id=1891616599 instance=ExtResource("8_doouk")]
 
 [node name="End Screen" parent="." unique_id=739753762 instance=ExtResource("4_wakwf")]
 visible = false

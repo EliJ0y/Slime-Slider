@@ -7,6 +7,13 @@ signal level_lost()
 @onready var slimes_parent_node: Node = $"../Slimes"
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
+@onready var powerup_animation: CanvasLayer = $"../Power-up Animation"
+@onready var sameification_texture = preload("uid://wudyon7726yy")
+@onready var time_stop_texture = preload("uid://b8uwjttw46n53")
+@onready var slip_n_slide_texture = preload("uid://kygjyo25uws5")
+var playing_animation = false
+
+
 var grid: Array = []
 @onready var cell_size = level_settings.cell_size
 @onready var start_spawn_x = level_settings.start_spawn_x
@@ -59,6 +66,9 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
+	powerups["sameification"] = 3
+	powerups["time_stop"] = 3
+	powerups["slip_n_slide"] = 3
 	update_powerups_ui()
 	
 	find_grid_gaps()
@@ -95,6 +105,9 @@ func _process(delta: float) -> void:
 		return
 	if shuffling_grid:
 		$"../CanvasLayer/Time Left Value".text = "Shuffling!"
+		return
+	
+	if playing_animation:
 		return
 	
 	if time_stopped:
@@ -139,7 +152,7 @@ func spawn_slimes():
 				grid[column].append(create_slime(column, row))
 		
 	#keep generating until there are no instant matches at the start
-	#and that there is already a possible 1-swap match
+	#and that there is already a possible 1-swap matchm
 	var valid_starting_grid = false
 	while not valid_starting_grid:
 		var colours  = get_colours_of_grid()
@@ -740,7 +753,7 @@ func get_all_cells():
 
 #sameification powerup
 func use_sameification():
-	if (powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or level_ended):
+	if powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or level_ended or playing_animation:
 		return
 	
 	var cell = cell_of(controlled_slime)
@@ -749,8 +762,12 @@ func use_sameification():
 		var a_slime = slime_at(cell + pair[0])
 		var b_slime = slime_at(cell + pair[1])
 		if (a_slime != null and b_slime != null) and (not a_slime.is_locked and not b_slime.is_locked):
-			a_slime.set_colours_same(controlled_slime.slime_colour)
-			b_slime.set_colours_same(controlled_slime.slime_colour)
+			var colour = controlled_slime.slime_colour
+			playing_animation = true
+			await powerup_animation.play_powerup_animation(sameification_texture)
+			playing_animation = false
+			a_slime.set_colours_same(colour)
+			b_slime.set_colours_same(colour)
 			powerups["sameification"] -= 1
 			update_powerups_ui()
 			await after_board_change()
@@ -758,9 +775,12 @@ func use_sameification():
 
 #time stop powerup
 func use_time_stop():
-	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or level_ended:
+	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or level_ended or playing_animation:
 		return
 	
+	playing_animation = true
+	await powerup_animation.play_powerup_animation(time_stop_texture)
+	playing_animation = false
 	powerups["time_stop"] -= 1
 	update_powerups_ui()
 	time_stopped = true
@@ -803,9 +823,12 @@ func end_time_stop():
 
 #slip n' slide powerup
 func use_slip_n_slide():
-	if powerups["slip_n_slide"] <= 0 or slip_n_slide or level_ended:
+	if powerups["slip_n_slide"] <= 0 or slip_n_slide or level_ended or playing_animation:
 		return
 	
+	playing_animation = true
+	await powerup_animation.play_powerup_animation(slip_n_slide_texture)
+	playing_animation = false
 	powerups["slip_n_slide"] -= 1
 	update_powerups_ui()
 	slip_n_slide = true

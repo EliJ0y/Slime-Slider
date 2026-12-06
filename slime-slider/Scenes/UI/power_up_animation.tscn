@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://d0g2qtqhppabq"]
+
+[ext_resource type="Script" uid="uid://dmj5k00v2cdd7" path="res://Scripts/power_up_animation.gd" id="1_5ohwy"]
+[ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="2_8f5xr"]
+
+[sub_resource type="Gradient" id="Gradient_8f5xr"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_8f5xr"]
+gradient = SubResource("Gradient_8f5xr")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Power-up Animation" type="CanvasLayer" unique_id=155271994]
+visible = false
+script = ExtResource("1_5ohwy")
+
+[node name="Panel" type="Panel" parent="." unique_id=855041156]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Glow" type="Sprite2D" parent="." unique_id=168975447]
+position = Vector2(288, 512)
+scale = Vector2(0.5, 0.5)
+texture = SubResource("GradientTexture2D_8f5xr")
+
+[node name="Power-up" type="Sprite2D" parent="." unique_id=241867466]
+position = Vector2(288, 512)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_8f5xr")
