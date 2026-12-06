@@ -1,4 +1,4 @@
-<img width="476" height="851" alt="Screenshot 2026-12-06 at 11 54 44 AM" src="https://github.com/user-attachments/assets/1dc188b6-fb92-4120-b387-1c7a15086a07" /># Slime-Slider
+# Slime-Slider
 Immerse yourself into Slime Slider, literally! This Match-3 game is all about controlled match-making, because YOU will controlling these little slimes and buddying them up with their friends, As these lil guys get sad, they begin to glow, that's when YOU take over! Possess their bodies to slip' n' slide across the tiles and help make loads of the slimes' days.
 
 This game is playable on the web, on itch.io at https://the-cove.itch.io/slime-slider
