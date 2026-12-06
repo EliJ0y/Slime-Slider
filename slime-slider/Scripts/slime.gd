@@ -87,21 +87,29 @@ func _input(event) -> void:
 				move_one_tile(direction)
 
 func move_one_tile(direction: Vector2i):
+	#dont start another move while any slime is still moving
+	for other in get_parent().get_children():
+		if other.get("is moving"):
+			return
+	
 	#e.g. Vector2i.UP is (0, -1) so this will be (0, -64) and only moves in the one direction i want
 	var offset = Vector2(direction * cell_size)
+	var start_position = global_position
 	var collision = KinematicCollision2D.new()
 	
 	#checks for collisions by taking object's position and how far it will move
 	if test_move(global_transform, offset, collision):
 		var collided_object = collision.get_collider()
 		if collided_object is CharacterBody2D:
-			#locked in a match during time stop
+			#ignore slimes locked in time stop
 			if collided_object.is_locked:
 				return
 			#move other slime first so controlled slime's global position hasnt updated yet
 			collided_object.move_animation(global_position)
 			#then move the controlled slime like normal
 			await move_animation(global_position + offset)
+			if is_instance_valid(collided_object):
+				collided_object.global_position = start_position
 			move_slime_finished.emit()
 			return
 		else:

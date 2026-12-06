@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmc5uv1ss3aok"
-path="res://.godot/imported/index.icon.png-a9a439fe1343e5f08f368927ee603e5b.ctex"
+uid="uid://bqgm1iji1q3yu"
+path="res://.godot/imported/index.png-d233993f15ca0a618130f051362066a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Exported game (POWER-UPS)/index.icon.png"
-dest_files=["res://.godot/imported/index.icon.png-a9a439fe1343e5f08f368927ee603e5b.ctex"]
+source_file="res://Exported game Week 3/index.png"
+dest_files=["res://.godot/imported/index.png-d233993f15ca0a618130f051362066a7.ctex"]
 
 [params]
 

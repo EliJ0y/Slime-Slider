@@ -6,6 +6,7 @@ signal level_paused(is_paused: bool)
 var paused = false
 
 func _ready() -> void:
+	visible = true
 	control.visible = false
 
 func _process(delta: float) -> void:

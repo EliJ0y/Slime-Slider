@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxynhaqnlpe5y"
-path="res://.godot/imported/index.apple-touch-icon.png-7bf6c4bacaebdfaec0d342c031fb681f.ctex"
+uid="uid://bshdx4csufw0t"
+path="res://.godot/imported/index.icon.png-3a5e483c3ea629eb012ff07f87626e77.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Exported game (POWER-UPS)/index.apple-touch-icon.png"
-dest_files=["res://.godot/imported/index.apple-touch-icon.png-7bf6c4bacaebdfaec0d342c031fb681f.ctex"]
+source_file="res://Exported Game Week 5/index.icon.png"
+dest_files=["res://.godot/imported/index.icon.png-3a5e483c3ea629eb012ff07f87626e77.ctex"]
 
 [params]
 

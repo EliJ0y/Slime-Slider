@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_nwcvm")
 slimes_count = 16
-glow_time = 2.0
-pick_glow_interval = 2.25
+glow_time = 1.5
+pick_glow_interval = 1.0
 level_time = 40.0
 general_matches = 5
 grid_columns = 5

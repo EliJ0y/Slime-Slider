@@ -3755,7 +3755,7 @@ metadata/_edit_use_anchors_ = true
 [node name="Power-up Animation" parent="." unique_id=155271994 instance=ExtResource("8_4lcd7")]
 
 [node name="Pause Screen" parent="." unique_id=1168972587 instance=ExtResource("9_637ar")]
-z_index = 1
+visible = false
 
 [node name="End Screen" parent="." unique_id=739753762 instance=ExtResource("3_yxi1c")]
 visible = false
