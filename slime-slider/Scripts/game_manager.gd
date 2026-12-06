@@ -33,6 +33,10 @@ var base_move_time = 0.2
 var fade_time = base_fade_time
 var drop_time = base_drop_time
 var resolving_slimes = false
+
+var checking_grid = false
+var display_checking_delay = 0.5
+var display_checking_text = false
 var shuffling_grid = false
 
 #powerups need to be reset every level
@@ -84,9 +88,13 @@ func _process(delta: float) -> void:
 	if level_ended: 
 		return
 	
-	#pause timer while shuffling
+	#pause timer while checking and shuffling grid
+	if checking_grid:
+		if display_checking_text:
+			$"../CanvasLayer/Time Left Value".text = "Checking..."
+		return
 	if shuffling_grid:
-		$"../CanvasLayer/Time Left Value".text = "Shuffling"
+		$"../CanvasLayer/Time Left Value".text = "Shuffling!"
 		return
 	
 	if time_stopped:
@@ -447,7 +455,7 @@ func is_in_match(colours: Array, column: int, row: int) -> bool:
 	return count >= 3
 
 #true if any slime is already in a match
-func board_has_match(colours: Array) -> bool:
+func grid_has_match(colours: Array) -> bool:
 	for column in colours.size():
 		for row in colours[column].size():
 			if is_in_match(colours, column, row):
@@ -461,32 +469,78 @@ func swap_colours(colours: Array, c1: int, r1: int, c2: int, r2: int):
 	colours[c1][r1] = colours[c2][r2]
 	colours[c2][r2] = temp
 
-#true if swapping any two slimes would make a match
-#need to expand this to go beyond immediate swaps for a true checking of possible matches
-func board_has_possible_match(colours: Array) -> bool:
-	for column in colours.size():
-		for row in colours[column].size():
-			if colours[column][row] == null:
-				continue
-			
-			for offset in [Vector2i(1, 0), Vector2i(0, 1)]:
-				var c2 = column + offset.x
-				var r2 = row + offset.y
-				if c2 >= colours.size() or r2 >= colours[c2].size() or colours[c2][r2] == null:
+#do a Breadth First Search to check for possible matches
+func grid_has_possible_match(colours: Array, max_swaps: int = 4) -> bool:
+	var queue: Array = []
+	var visited: Dictionary = {}
+	
+	queue.append({
+		"colours": colours.duplicate(true),
+		"depth": 0
+	})
+	visited[JSON.stringify(colours)] = true
+	
+	var queue_index = 0
+	while queue_index < queue.size():
+		#give time to update the UI to "Checking"
+		if queue_index % 100 == 0:
+			await get_tree().process_frame
+		var current = queue[queue_index]
+		queue_index += 1
+		var current_colours  = current["colours"]
+		var depth = current["depth"]
+		if depth >= max_swaps:
+			continue
+	
+		for column in current_colours.size():
+			for row in current_colours[column].size():
+				if current_colours[column][row] == null:
 					continue
-				swap_colours(colours, column, row, c2, r2)
-				var found = is_in_match(colours, column, row) or is_in_match(colours, c2, r2)
-				#swap back
-				swap_colours(colours, column, row, c2, r2)
-				if found:
-					return true
+				
+				#try swaps with the right and bottom neighbours
+				for offset in [Vector2i.RIGHT, Vector2i.DOWN]:
+					var c2 = column + offset.x
+					var r2 = row + offset.y
+					if c2 >= current_colours.size():
+						continue
+					if r2 >= current_colours[c2].size():
+						continue
+					if colours[c2][r2] == null:
+						continue
+					
+					var new_colours = current_colours.duplicate(true)
+					swap_colours(new_colours, column, row, c2, r2)
+					#check if the swaps make a match
+					if grid_has_match(new_colours):
+						return true
+					var state_key = JSON.stringify(new_colours)
+					#Don't examine what has already been visited
+					if visited.has(state_key):
+						continue
+					visited[state_key] = true
+					queue.append({
+						"colours": new_colours,
+						"depth": depth + 1
+					})
 	return false
+
+func display_checking_text_after_delay():
+	await get_tree().create_timer(display_checking_delay).timeout
+	if checking_grid:
+		display_checking_text = true
 
 #shuffles when no more matches are possible (only in the immediate swap range rn tho unfortunately)
 func shuffle_if_stuck():
 	if level_ended or time_stopped or resolving_slimes:
 		return
-	if not board_has_possible_match(get_colours_of_grid()):
+	
+	checking_grid = true
+	display_checking_text = false
+	display_checking_text_after_delay()
+	var possible_match = await grid_has_possible_match(get_colours_of_grid(), 4)
+	checking_grid = false
+	display_checking_text = false
+	if not possible_match:
 		await shuffle_board()
 
 func shuffle_board():
@@ -507,11 +561,13 @@ func shuffle_board():
 		controlled_slime.unselect_slime()
 	
 	#shuffle until at least one possible match but no instant matches
-	for attempt in 100:
+	var valid_shuffle = false
+	while not valid_shuffle:
 		colour_list.shuffle()
 		var colours = get_colours_of_grid(colour_list)
-		if not board_has_match(colours) and board_has_possible_match(colours):
-			break
+		var possible_match = await grid_has_possible_match(colours, 4)
+		if not grid_has_match(colours) and possible_match:
+			valid_shuffle = true
 	
 	#fade the slimes out, shuffle colours, fade back in
 	shuffling_grid = true
