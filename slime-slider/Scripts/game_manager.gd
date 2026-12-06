@@ -7,6 +7,8 @@ signal level_lost()
 @onready var slimes_parent_node: Node = $"../Slimes"
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
+@onready var pause_screen: Node2D = $"../Pause Screen"
+
 @onready var powerup_animation: CanvasLayer = $"../Power-up Animation"
 @onready var sameification_texture = preload("uid://wudyon7726yy")
 @onready var time_stop_texture = preload("uid://b8uwjttw46n53")
@@ -33,6 +35,7 @@ var general_matches_made: int
 #need to make a var instead of using level_settings.level_time so that the time can reset properly when you retry
 var time_left: float
 var level_ended = false
+var level_paused = false
 
 var base_fade_time = 0.75
 var base_drop_time = 0.5
@@ -59,6 +62,7 @@ var level: String
 func _ready() -> void:
 	level = get_tree().current_scene.scene_file_path.get_file().get_basename()
 	time_left = level_settings.level_time
+	pause_screen.level_paused.connect(pause)
 	$"../CanvasLayer/Time Left Value".text = str(time_left)
 	$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches) + " Matches Left!"
 	$"../CanvasLayer/Highscore".text = "Extra Matches Highscore: " + str(LevelHighscores.get_highscores(level))
@@ -66,9 +70,6 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
-	powerups["sameification"] = 3
-	powerups["time_stop"] = 3
-	powerups["slip_n_slide"] = 3
 	update_powerups_ui()
 	
 	find_grid_gaps()
@@ -108,6 +109,9 @@ func _process(delta: float) -> void:
 		return
 	
 	if playing_animation:
+		return
+	
+	if level_paused:
 		return
 	
 	if time_stopped:
@@ -223,7 +227,7 @@ func find_grid_gaps():
 
 
 func on_slime_clicked():
-	if resolving_slimes or level_ended:
+	if resolving_slimes or level_paused or level_ended:
 		return
 	
 	var clicked_button = get_viewport().gui_get_focus_owner()
@@ -244,7 +248,7 @@ func pick_glowing_slimes(only_when_none_glowing: bool = false):
 	#wait for the board to go back to normal then glow to reduce waiting time
 	while resolving_slimes:
 		await get_tree().process_frame
-	if level_ended:
+	if level_paused or level_ended:
 		return
 	#only_when_none_glowing is set to true at places where glows would have stopped
 	if only_when_none_glowing and slimes.any(func(slime): return slime.is_glowing):
@@ -567,7 +571,7 @@ func display_checking_text_after_delay():
 
 #shuffles when no more matches are possible (only in the immediate swap range rn tho unfortunately)
 func shuffle_if_stuck():
-	if level_ended or time_stopped or resolving_slimes:
+	if time_stopped or resolving_slimes or level_paused or level_ended:
 		return
 	
 	checking_grid = true
@@ -753,7 +757,7 @@ func get_all_cells():
 
 #sameification powerup
 func use_sameification():
-	if powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or level_ended or playing_animation:
+	if powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or playing_animation or level_paused or level_ended:
 		return
 	
 	var cell = cell_of(controlled_slime)
@@ -775,7 +779,7 @@ func use_sameification():
 
 #time stop powerup
 func use_time_stop():
-	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or level_ended or playing_animation:
+	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or playing_animation or level_paused or level_ended:
 		return
 	
 	playing_animation = true
@@ -823,7 +827,7 @@ func end_time_stop():
 
 #slip n' slide powerup
 func use_slip_n_slide():
-	if powerups["slip_n_slide"] <= 0 or slip_n_slide or level_ended or playing_animation:
+	if powerups["slip_n_slide"] <= 0 or slip_n_slide or playing_animation or level_paused or level_ended:
 		return
 	
 	playing_animation = true
@@ -872,6 +876,25 @@ func clear_crosses(centre: Vector2i, radius: int) -> Array:
 		for y in range(-radius, radius + 1):
 			cells.append(centre + Vector2i(x, y))
 	return cells
+
+func pause(is_paused: bool):
+	level_paused = is_paused
+	if level_paused:
+		$"../CanvasLayer/Time Left label".visible = false
+		$"../CanvasLayer/Time Left Value".visible = false
+		$"../CanvasLayer/Objective Label".visible = false
+		$"../CanvasLayer/Highscore". visible = false
+		$"../CanvasLayer/Power-ups/Sameification".visible = false
+		$"../CanvasLayer/Power-ups/Time Stop".visible = false
+		$"../CanvasLayer/Power-ups/Slip N' Slide".visible = false
+	else:
+		$"../CanvasLayer/Time Left label".visible = true
+		$"../CanvasLayer/Time Left Value".visible = true
+		$"../CanvasLayer/Objective Label".visible = true
+		$"../CanvasLayer/Highscore". visible = true
+		$"../CanvasLayer/Power-ups/Sameification".visible = true
+		$"../CanvasLayer/Power-ups/Time Stop".visible = true
+		$"../CanvasLayer/Power-ups/Slip N' Slide".visible = true
 
 
 func win_or_lose():
