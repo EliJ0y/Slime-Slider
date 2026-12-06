@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ef2b13s568eq" path="res://Scripts/levels_menu.gd" id="1_30by1"]
 [ext_resource type="Texture2D" uid="uid://50iagn18g2o4" path="res://Assets/BaseSet.png" id="1_n6sju"]
+[ext_resource type="Texture2D" uid="uid://c3i8ssveefrw7" path="res://Assets/Arrow.png" id="3_xnxc2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_30by1"]
 texture = ExtResource("1_n6sju")
@@ -1214,187 +1215,208 @@ metadata/_edit_use_anchors_ = true
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "1
+text = "
 "
 
 [node name="Level2" type="Button" parent="Control/GridContainer" unique_id=1468479962]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "2"
+text = "
+"
 
 [node name="Level3" type="Button" parent="Control/GridContainer" unique_id=1847990981]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "3"
+text = "
+"
 
 [node name="Level4" type="Button" parent="Control/GridContainer" unique_id=1418324450]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "4"
+text = "
+"
 
 [node name="Level5" type="Button" parent="Control/GridContainer" unique_id=1358964809]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "5"
+text = "
+"
 
 [node name="Level6" type="Button" parent="Control/GridContainer" unique_id=2095525985]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "6"
+text = "
+"
 
 [node name="Level7" type="Button" parent="Control/GridContainer" unique_id=2029258873]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "7"
+text = "
+"
 
 [node name="Level8" type="Button" parent="Control/GridContainer" unique_id=440221482]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "8"
+text = "
+"
 
 [node name="Level9" type="Button" parent="Control/GridContainer" unique_id=1578723273]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "9"
+text = "
+"
 
 [node name="Level10" type="Button" parent="Control/GridContainer" unique_id=205664850]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "10"
+text = "
+"
 
 [node name="Level11" type="Button" parent="Control/GridContainer" unique_id=1004188385]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "11"
+text = "
+"
 
 [node name="Level12" type="Button" parent="Control/GridContainer" unique_id=307838275]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "12"
+text = "
+"
 
 [node name="Level13" type="Button" parent="Control/GridContainer" unique_id=75179867]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "13"
+text = "
+"
 
 [node name="Level14" type="Button" parent="Control/GridContainer" unique_id=545202970]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "14"
+text = "
+"
 
 [node name="Level15" type="Button" parent="Control/GridContainer" unique_id=2111924990]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "15"
+text = "
+"
 
 [node name="Level16" type="Button" parent="Control/GridContainer" unique_id=80295523]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "16"
+text = "
+"
 
 [node name="Level17" type="Button" parent="Control/GridContainer" unique_id=911820332]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "17"
+text = "
+"
 
 [node name="Level18" type="Button" parent="Control/GridContainer" unique_id=464708721]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "18"
+text = "
+"
 
 [node name="Level19" type="Button" parent="Control/GridContainer" unique_id=28137220]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "19"
+text = "
+"
 
 [node name="Level20" type="Button" parent="Control/GridContainer" unique_id=740467186]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "20"
+text = "
+"
 
 [node name="Level21" type="Button" parent="Control/GridContainer" unique_id=1726927014]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "21"
+text = "
+"
 
 [node name="Level22" type="Button" parent="Control/GridContainer" unique_id=805220574]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "22"
+text = "
+"
 
 [node name="Level23" type="Button" parent="Control/GridContainer" unique_id=2066913960]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "23"
+text = "
+"
 
 [node name="Level24" type="Button" parent="Control/GridContainer" unique_id=1509225604]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
-text = "24"
+text = "
+"
 
-[node name="Level25" type="Button" parent="Control/GridContainer" unique_id=1316537837]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "25"
-
-[node name="Level26" type="Button" parent="Control/GridContainer" unique_id=1535517585]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "26"
-
-[node name="Level27" type="Button" parent="Control/GridContainer" unique_id=374820325]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "27"
-
-[node name="Level28" type="Button" parent="Control/GridContainer" unique_id=848921511]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "28"
-
-[node name="Previous Page Button" type="Button" parent="Control" unique_id=1960590771]
+[node name="Previous Page Button" type="TextureButton" parent="Control" unique_id=913360563]
 layout_mode = 0
-offset_left = 424.0
-offset_top = 976.0
-offset_right = 579.0
-offset_bottom = 1026.0
-theme_override_font_sizes/font_size = 30
-text = "Next Page"
+offset_left = -80.0
+offset_top = 848.0
+offset_right = 1840.0
+offset_bottom = 1928.0
+scale = Vector2(0.2, 0.2)
+texture_normal = ExtResource("3_xnxc2")
+flip_h = true
 
-[node name="Next Page Button" type="Button" parent="Control" unique_id=1315228349]
+[node name="Label" type="Label" parent="Control/Previous Page Button" unique_id=1459397406]
 layout_mode = 0
-offset_top = 976.0
-offset_right = 155.0
-offset_bottom = 1026.0
-theme_override_font_sizes/font_size = 30
-text = "Previous Page"
+offset_left = 820.0
+offset_top = 372.0
+offset_right = 1099.9991
+offset_bottom = 705.0
+theme_override_font_sizes/font_size = 120
+text = "Prev
+Page"
+
+[node name="Next Page Button" type="TextureButton" parent="Control" unique_id=1103478689]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 848.0
+offset_right = 2200.0002
+offset_bottom = 1928.0
+scale = Vector2(0.2, 0.2)
+texture_normal = ExtResource("3_xnxc2")
+
+[node name="Label" type="Label" parent="Control/Next Page Button" unique_id=1492799857]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 372.0
+offset_right = 1120.0
+offset_bottom = 705.0
+theme_override_font_sizes/font_size = 120
+text = "Next
+Page"
 
 [connection signal="pressed" from="Control/Previous Page Button" to="." method="_on_previous_page_button_pressed"]
 [connection signal="pressed" from="Control/Next Page Button" to="." method="_on_next_page_button_pressed"]

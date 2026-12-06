@@ -16,8 +16,8 @@ func play_powerup_animation(texture: Texture2D):
 	
 	#make the tweens run simultaneously
 	tween = create_tween().set_parallel(true)
-	tween.tween_property(powerup, "scale", Vector2.ONE, 1.0)
-	tween.tween_property(glow, "scale", Vector2(40.0, 40.0), 1.0)
-	tween.chain().tween_interval(0.5)
+	tween.tween_property(powerup, "scale", Vector2.ONE, 0.75)
+	tween.tween_property(glow, "scale", Vector2(40.0, 40.0), 0.75)
+	tween.chain().tween_interval(0.25)
 	tween.chain().tween_callback(func(): visible = false)
 	await tween.finished

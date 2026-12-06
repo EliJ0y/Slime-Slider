@@ -911,6 +911,7 @@ func win_or_lose():
 		if general_matches_made >= level_settings.general_matches:
 			var extra_matches = general_matches_made - level_settings.general_matches
 			var new_highscore = LevelHighscores.increase_highscore(level, extra_matches)
+			LevelHighscores.unlock_next_level(level.trim_prefix("level_").to_int())
 			level_won.emit(level_settings.next_level_path, extra_matches, LevelHighscores.get_highscores(level), new_highscore)
 		else:
 			level_lost.emit()

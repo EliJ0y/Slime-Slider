@@ -8,6 +8,12 @@ extends Node2D
 var current_parent: Node2D
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
+@onready var powerup_animation: CanvasLayer = $"Power-up Animation"
+@onready var sameification_texture = preload("uid://wudyon7726yy")
+@onready var time_stop_texture = preload("uid://b8uwjttw46n53")
+@onready var slip_n_slide_texture = preload("uid://kygjyo25uws5")
+var playing_animation = false
+
 @onready var tutorial_text: Label = $"CanvasLayer/Tutorial Text"
 @onready var slime_7: CharacterBody2D = $"Slimes Ver 1/Slime7"
 @onready var slime_15: CharacterBody2D = $"Slimes Ver 2/Slime15"
@@ -580,7 +586,7 @@ func get_all_cells():
 
 #sameification powerup
 func use_sameification():
-	if (powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or tutorial_finished):
+	if (powerups["sameification"] <= 0 or controlled_slime == null or resolving_slimes or playing_animation or tutorial_finished):
 		return
 	
 	var cell = cell_of(controlled_slime)
@@ -589,6 +595,10 @@ func use_sameification():
 		var a_slime = slime_at(cell + pair[0])
 		var b_slime = slime_at(cell + pair[1])
 		if (a_slime != null and b_slime != null) and (not a_slime.is_locked and not b_slime.is_locked):
+			var colour = controlled_slime.slime_colour
+			playing_animation = true
+			await powerup_animation.play_powerup_animation(sameification_texture)
+			playing_animation = false
 			a_slime.set_colours_same(controlled_slime.slime_colour)
 			b_slime.set_colours_same(controlled_slime.slime_colour)
 			powerups["sameification"] -= 1
@@ -598,9 +608,12 @@ func use_sameification():
 
 #time stop powerup
 func use_time_stop():
-	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or tutorial_finished:
+	if powerups["time_stop"] <= 0 or time_stopped or resolving_slimes or playing_animation or tutorial_finished:
 		return
 	
+	playing_animation = true
+	await powerup_animation.play_powerup_animation(time_stop_texture)
+	playing_animation = false
 	powerups["time_stop"] -= 1
 	time_stop_used = true
 	time_stopped = true
@@ -641,9 +654,12 @@ func end_time_stop():
 
 #slip n' slide powerup
 func use_slip_n_slide():
-	if powerups["slip_n_slide"] <= 0 or slip_n_slide or tutorial_finished:
+	if powerups["slip_n_slide"] <= 0 or slip_n_slide or playing_animation or tutorial_finished:
 		return
 	
+	playing_animation = true
+	await powerup_animation.play_powerup_animation(slip_n_slide_texture)
+	playing_animation = false
 	powerups["slip_n_slide"] -= 1
 	slip_n_slide_used = true
 	slip_n_slide = true
@@ -696,7 +712,7 @@ func finish_tutorial():
 	if controlled_slime != null:
 		controlled_slime.unselect_slime()
 	
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(1.0).timeout
 	$"CanvasLayer/Tutorial Text".visible = false
 	$"CanvasLayer/Tutorial End Screen".visible = true
 
