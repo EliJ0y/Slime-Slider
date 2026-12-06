@@ -1,40 +1,106 @@
 [gd_scene format=3 uid="uid://7iv13vh1jcym"]
 
 [ext_resource type="Script" uid="uid://csl8dvnauu1o3" path="res://Scripts/pause_screen.gd" id="1_tqq60"]
+[ext_resource type="Texture2D" uid="uid://c3i8ssveefrw7" path="res://Assets/Arrow.png" id="2_qngpd"]
 
-[node name="Pause Screen" type="Node2D" unique_id=1168972587]
-visible = false
+[node name="Pause Screen" type="CanvasLayer" unique_id=373642375]
 script = ExtResource("1_tqq60")
 
-[node name="Panel" type="Panel" parent="." unique_id=315785670]
-offset_right = 576.0
-offset_bottom = 1024.0
+[node name="Escape Button" type="TextureButton" parent="." unique_id=10634371]
+offset_left = -52.0
+offset_top = -24.0
+offset_right = 1868.0
+offset_bottom = 1056.0
+scale = Vector2(0.12, 0.12)
+texture_normal = ExtResource("2_qngpd")
+flip_h = true
 
-[node name="Game Paused Text" type="Label" parent="." unique_id=1246671227]
-offset_left = 128.0
+[node name="Label" type="Label" parent="Escape Button" unique_id=1907614051]
+layout_mode = 0
+offset_left = 786.6666
+offset_top = 380.0
+offset_right = 1094.6667
+offset_bottom = 653.0
+theme_override_font_sizes/font_size = 200
+text = "Esc"
+
+[node name="Control" type="Control" parent="." unique_id=1832964673]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="Control" unique_id=315785670]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Game Paused Text" type="Label" parent="Control" unique_id=1246671227]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 134.0
 offset_top = 104.0
-offset_right = 448.0
+offset_right = -133.0
 offset_bottom = 327.0
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 80
 text = "GAME
 PAUSED"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Restart Button" type="Button" parent="." unique_id=1439296772]
+[node name="Resume Button" type="Button" parent="Control" unique_id=1747838524]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
 offset_left = 160.0
-offset_top = 422.0
-offset_right = 416.0
-offset_bottom = 540.0
+offset_top = -90.0
+offset_right = -160.0
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "Resume"
+
+[node name="Restart Button" type="Button" parent="Control" unique_id=1439296772]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 160.0
+offset_top = 62.0
+offset_right = -160.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 60
 text = "Restart"
 
-[node name="Levels" type="Button" parent="." unique_id=293333425]
+[node name="Levels" type="Button" parent="Control" unique_id=293333425]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
 offset_left = 160.0
-offset_top = 574.0
-offset_right = 416.0
-offset_bottom = 692.0
+offset_top = 214.0
+offset_right = -160.0
+offset_bottom = 332.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 60
 text = "Levels"
 
-[connection signal="pressed" from="Restart Button" to="." method="_on_restart_button_pressed"]
-[connection signal="pressed" from="Levels" to="." method="_on_levels_pressed"]
+[connection signal="pressed" from="Escape Button" to="." method="_on_escape_button_pressed"]
+[connection signal="pressed" from="Control/Resume Button" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="Control/Restart Button" to="." method="_on_restart_button_pressed"]
+[connection signal="pressed" from="Control/Levels" to="." method="_on_levels_pressed"]

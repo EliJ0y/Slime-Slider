@@ -599,8 +599,8 @@ func use_sameification():
 			playing_animation = true
 			await powerup_animation.play_powerup_animation(sameification_texture)
 			playing_animation = false
-			a_slime.set_colours_same(controlled_slime.slime_colour)
-			b_slime.set_colours_same(controlled_slime.slime_colour)
+			a_slime.set_colours_same(colour)
+			b_slime.set_colours_same(colour)
 			powerups["sameification"] -= 1
 			sameification_used = true
 			await after_board_change()

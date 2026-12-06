@@ -119,6 +119,8 @@ func move_animation(target_position: Vector2):
 
 func on_slime_selected():
 	slime_selected = true
+	swipe_total_distance = Vector2.ZERO
+	finished_swiping = false
 	set_physics_process(true)
 
 func unselect_slime():

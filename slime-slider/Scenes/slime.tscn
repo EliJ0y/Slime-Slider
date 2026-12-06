@@ -24,6 +24,7 @@ scale = Vector2(8, 8)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_3mqfk")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_iixi8")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_cyadu")
+action_mode = 0
 
 [node name="Slime Sprite" type="Sprite2D" parent="." unique_id=711124920]
 

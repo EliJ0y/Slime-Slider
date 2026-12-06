@@ -1183,7 +1183,13 @@ texture = ExtResource("1_n6sju")
 [sub_resource type="TileSet" id="TileSet_6hq0u"]
 sources/1 = SubResource("TileSetAtlasSource_30by1")
 
-[node name="Levels Menu" type="Node2D" unique_id=1797795358]
+[node name="Levels Menu" type="Control" unique_id=111748679]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_30by1")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=3788059]
@@ -1191,25 +1197,30 @@ tile_map_data = PackedByteArray("AAD8//z/AQAWAAcAAAD9//z/AQAWAAcAAAD+//z/AQAWAAc
 tile_set = SubResource("TileSet_6hq0u")
 
 [node name="Control" type="Control" parent="." unique_id=122558516]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 576.0
-offset_bottom = 1024.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="GridContainer" type="GridContainer" parent="Control" unique_id=1857190495]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.044270832
-anchor_top = 0.03125
-anchor_right = 0.9557292
-anchor_bottom = 0.96875
-offset_left = 12.5
-offset_right = -12.5
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -472.0
+offset_right = 250.0
+offset_bottom = 308.0
+grow_horizontal = 2
+grow_vertical = 2
 offset_transform_enabled = true
 theme_override_constants/h_separation = 60
 theme_override_constants/v_separation = 60
 columns = 4
-metadata/_edit_use_anchors_ = true
 
 [node name="Level" type="Button" parent="Control/GridContainer" unique_id=1834059086]
 custom_minimum_size = Vector2(80, 80)
@@ -1380,11 +1391,15 @@ text = "
 "
 
 [node name="Previous Page Button" type="TextureButton" parent="Control" unique_id=913360563]
-layout_mode = 0
-offset_left = -80.0
-offset_top = 848.0
-offset_right = 1840.0
-offset_bottom = 1928.0
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -87.99999
+offset_top = -175.99994
+offset_right = 1832.0
+offset_bottom = 904.0
+grow_vertical = 0
 scale = Vector2(0.2, 0.2)
 texture_normal = ExtResource("3_xnxc2")
 flip_h = true
@@ -1400,11 +1415,18 @@ text = "Prev
 Page"
 
 [node name="Next Page Button" type="TextureButton" parent="Control" unique_id=1103478689]
-layout_mode = 0
-offset_left = 280.0
-offset_top = 848.0
-offset_right = 2200.0002
-offset_bottom = 1928.0
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -287.99997
+offset_top = -175.99994
+offset_right = 1632.0002
+offset_bottom = 904.0
+grow_horizontal = 0
+grow_vertical = 0
 scale = Vector2(0.2, 0.2)
 texture_normal = ExtResource("3_xnxc2")
 

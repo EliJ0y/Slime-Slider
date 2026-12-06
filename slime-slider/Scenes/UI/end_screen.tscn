@@ -2,40 +2,52 @@
 
 [ext_resource type="Script" uid="uid://bxe640hri3tt" path="res://Scripts/end_screen.gd" id="1_05q7c"]
 
-[node name="End Screen" type="Node2D" unique_id=739753762]
-z_index = 1
+[node name="End Screen" type="CanvasLayer" unique_id=588355778]
 script = ExtResource("1_05q7c")
 
 [node name="Panel" type="Panel" parent="." unique_id=428382223]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 576.0
-offset_bottom = 1024.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Win_Lose Text" type="Label" parent="." unique_id=1715736344]
+anchors_preset = 10
+anchor_right = 1.0
 offset_left = 48.0
 offset_top = 272.0
-offset_right = 528.0
+offset_right = -48.0
 offset_bottom = 382.0
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 80
 horizontal_alignment = 1
 
 [node name="Retry Button" type="Button" parent="." unique_id=2029904634]
-offset_left = 181.0
-offset_top = 422.0
-offset_right = 395.0
-offset_bottom = 540.0
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 181.5
+offset_top = -90.0
+offset_right = -180.5
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 60
 text = "Retry"
 
 [node name="Next Level Button" type="Button" parent="." unique_id=1516081990]
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
 offset_left = 108.0
-offset_top = 574.0
-offset_right = 468.0
-offset_bottom = 692.0
+offset_top = 62.0
+offset_right = -108.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 60
 text = "Next Level"
 
@@ -44,7 +56,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_left = 136.0
 offset_top = 104.0
-offset_right = 437.0
+offset_right = -136.0
 offset_bottom = 217.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 40

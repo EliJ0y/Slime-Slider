@@ -1,4 +1,4 @@
-extends Node2D
+extends Control
 
 @onready var grid_container: GridContainer = $Control/GridContainer
 var page = 1

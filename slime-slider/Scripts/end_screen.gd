@@ -1,4 +1,4 @@
-extends Node2D
+extends CanvasLayer
 
 @onready var win_lose_text: Label = $"Win_Lose Text"
 @onready var retry_button: Button = $"Retry Button"

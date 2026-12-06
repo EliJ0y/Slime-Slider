@@ -7,7 +7,7 @@ signal level_lost()
 @onready var slimes_parent_node: Node = $"../Slimes"
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
-@onready var pause_screen: Node2D = $"../Pause Screen"
+@onready var pause_screen: CanvasLayer = $"../Pause Screen"
 
 @onready var powerup_animation: CanvasLayer = $"../Power-up Animation"
 @onready var sameification_texture = preload("uid://wudyon7726yy")
@@ -906,6 +906,7 @@ func win_or_lose():
 		$"../CanvasLayer/Power-ups/Sameification".visible = false
 		$"../CanvasLayer/Power-ups/Time Stop".visible = false
 		$"../CanvasLayer/Power-ups/Slip N' Slide".visible = false
+		pause_screen.escape_button.visible = false
 		
 		level_ended = true
 		if general_matches_made >= level_settings.general_matches:
