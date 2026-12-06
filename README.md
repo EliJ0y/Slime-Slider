@@ -28,8 +28,9 @@ There are 18 levels in the game currently with two tutorials: one for normal mat
 
 <img width="574" height="987" alt="Screenshot 2026-11-08 135742" src="https://github.com/user-attachments/assets/9ded6ba7-d614-4c40-8328-37b10be29a79" />
 <img width="479" height="854" alt="Screenshot 2026-11-23 at 2 52 23 AM" src="https://github.com/user-attachments/assets/c542b5aa-2bb3-4b11-9ce6-6d033c7dbb6f" />
-<img width="1440" height="900" alt="Screenshot 2026-12-06 at 2 30 12 PM" src="https://github.com/user-attachments/assets/3aef1589-f3ec-42f6-8ba3-c1b880cc82c3" />
+<img width="380" height="675" alt="Screenshot 2026-12-07 at 12 07 22 AM" src="https://github.com/user-attachments/assets/24beec58-b018-4177-9b8d-c4584a5bbd3f" />
 <img width="481" height="853" alt="Screenshot 2026-11-29 at 5 52 42 PM" src="https://github.com/user-attachments/assets/1d02bc1d-4394-4c77-bafc-7f46c177bdaa" />
+
 <img width="476" height="851" alt="Screenshot 2026-12-06 at 11 54 44 AM" src="https://github.com/user-attachments/assets/d92beccf-4ce3-4487-b4b2-1352252b97d9" />
 
 
