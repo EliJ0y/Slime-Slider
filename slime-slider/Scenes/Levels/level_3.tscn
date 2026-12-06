@@ -2423,9 +2423,9 @@ horizontal_alignment = 1
 [node name="Time Left Value" type="Label" parent="CanvasLayer" unique_id=1342409486]
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 240.0
+offset_left = 168.0
 offset_top = 120.0
-offset_right = -236.0
+offset_right = -168.0
 offset_bottom = 190.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 50

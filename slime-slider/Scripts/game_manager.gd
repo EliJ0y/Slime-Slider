@@ -33,6 +33,7 @@ var base_move_time = 0.2
 var fade_time = base_fade_time
 var drop_time = base_drop_time
 var resolving_slimes = false
+var shuffling_grid = false
 
 #powerups need to be reset every level
 var powerups: Dictionary = {"sameification": 0, "time_stop": 0, "slip_n_slide": 0}
@@ -58,7 +59,9 @@ func _ready() -> void:
 	
 	find_grid_gaps()
 	spawn_slimes()
-	await resolve_matches()
+	await resolve_matches(false)
+	#if the starting grid has no possible matches
+	await shuffle_if_stuck()
 	
 	await get_tree().create_timer(1.0).timeout
 	pick_glowing_slimes()
@@ -79,6 +82,11 @@ func update_powerups_ui():
 
 func _process(delta: float) -> void:
 	if level_ended: 
+		return
+	
+	#pause timer while shuffling
+	if shuffling_grid:
+		$"../CanvasLayer/Time Left Value".text = "Shuffling"
 		return
 	
 	if time_stopped:
@@ -327,7 +335,7 @@ func resolve_matches(award_powerups: bool = true):
 
 func update_highscore_label():
 	var extra_matches = general_matches_made - level_settings.general_matches
-	#comapre whether old highscore or current extra matches is higher
+	#compare whether old highscore or current extra matches is higher
 	var highscore = maxi(LevelHighscores.get_highscores(level), extra_matches)
 	$"../CanvasLayer/Highscore".text = "Extra Matches Highscore: " + str(highscore)
 
@@ -386,6 +394,140 @@ func respawn_slimes():
 				grid[column][row] = new_slime
 				new_slime.modulate.a = 0.0
 				create_tween().tween_property(new_slime, "modulate:a", 1.0, fade_time)
+
+
+#Grid shuffle code
+#get the colours of all the slimes in the grid
+func get_colours_of_grid(new_colours: Array = []) -> Array:
+	var colours: Array = []
+	var i = 0
+	for column in grid.size():
+		colours.append([])
+		for row in grid[column].size():
+			var slime = grid[column][row]
+			#check for grid gaps
+			if slime == null:
+				colours[column].append(null)
+			elif new_colours.is_empty():
+				colours[column].append(slime.slime_colour)
+			else:
+				colours[column].append(new_colours[i])
+				i += 1
+	return colours
+
+#true if the slime is in any straight line match
+func is_in_match(colours: Array, column: int, row: int) -> bool:
+	var colour = colours[column][row]
+	if colour == null:
+		return false
+	
+	#check for a match with the slimes to the right and left of each slime
+	var count = 1
+	var c = column - 1
+	while c >= 0 and colours[c][row] == colour:
+		count += 1
+		c -= 1
+	c = column + 1
+	while c < colours.size() and colours[c][row] == colour:
+		count += 1
+		c += 1
+	if count >= 3:
+		return true
+	
+	#check for a match with the slimes above and below each slime
+	count = 1
+	var r = row - 1
+	while r >= 0 and colours[column][r] == colour:
+		count += 1
+		r -= 1
+	r = row + 1
+	while r < colours[column].size() and colours[column][r] == colour:
+		count += 1
+		r += 1
+	return count >= 3
+
+#true if any slime is already in a match
+func board_has_match(colours: Array) -> bool:
+	for column in colours.size():
+		for row in colours[column].size():
+			if is_in_match(colours, column, row):
+				return true
+	return false
+
+#goes through swapping slimes with each other
+#to check for possible matches without moving anything in the grid
+func swap_colours(colours: Array, c1: int, r1: int, c2: int, r2: int):
+	var temp = colours[c1][r1]
+	colours[c1][r1] = colours[c2][r2]
+	colours[c2][r2] = temp
+
+#true if swapping any two slimes would make a match
+#need to expand this to go beyond immediate swaps for a true checking of possible matches
+func board_has_possible_match(colours: Array) -> bool:
+	for column in colours.size():
+		for row in colours[column].size():
+			if colours[column][row] == null:
+				continue
+			
+			for offset in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var c2 = column + offset.x
+				var r2 = row + offset.y
+				if c2 >= colours.size() or r2 >= colours[c2].size() or colours[c2][r2] == null:
+					continue
+				swap_colours(colours, column, row, c2, r2)
+				var found = is_in_match(colours, column, row) or is_in_match(colours, c2, r2)
+				#swap back
+				swap_colours(colours, column, row, c2, r2)
+				if found:
+					return true
+	return false
+
+#shuffles when no more matches are possible (only in the immediate swap range rn tho unfortunately)
+func shuffle_if_stuck():
+	if level_ended or time_stopped or resolving_slimes:
+		return
+	if not board_has_possible_match(get_colours_of_grid()):
+		await shuffle_board()
+
+func shuffle_board():
+	var grid_slimes: Array = []
+	var colour_list: Array = []
+	for column in grid.size():
+		for row in grid[column].size():
+			var slime = grid[column][row]
+			if slime != null:
+				grid_slimes.append(slime)
+				colour_list.append(slime.slime_colour)
+	if grid_slimes.size() < 3:
+		return
+	
+	#don't allow clicks
+	resolving_slimes = true
+	if controlled_slime != null:
+		controlled_slime.unselect_slime()
+	
+	#shuffle until at least one possible match but no instant matches
+	for attempt in 100:
+		colour_list.shuffle()
+		var colours = get_colours_of_grid(colour_list)
+		if not board_has_match(colours) and board_has_possible_match(colours):
+			break
+	
+	#fade the slimes out, shuffle colours, fade back in
+	shuffling_grid = true
+	for slime in grid_slimes:
+		create_tween().tween_property(slime, "modulate:a", 0.0, fade_time)
+	await get_tree().create_timer(fade_time).timeout
+	for i in grid_slimes.size():
+		grid_slimes[i].set_colours_same(colour_list[i])
+	for slime in grid_slimes:
+		create_tween().tween_property(slime, "modulate:a", 1.0, fade_time)
+	await get_tree().create_timer(fade_time).timeout
+	
+	#if controlled_slime != null:
+		#controlled_slime.on_slime_selected()
+	resolving_slimes = false
+	shuffling_grid = false
 
 
 #Power-ups code
@@ -551,6 +693,7 @@ func after_board_change():
 		handle_time_stopped_moves()
 	else:
 		await resolve_matches()
+		await shuffle_if_stuck()
 
 #matches dont resolve yet in time stop, resolve all at once when it ends
 func handle_time_stopped_moves():
@@ -577,6 +720,7 @@ func end_time_stop():
 		slime.modulate = Color.WHITE
 	$"../CanvasLayer/Power-ups/Time Stop/Time Stop Panel".visible = false
 	await resolve_matches()
+	await shuffle_if_stuck()
 
 #slip n' slide powerup
 func use_slip_n_slide():
