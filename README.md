@@ -1,4 +1,4 @@
-# Slime-Slider
+<img width="476" height="851" alt="Screenshot 2026-12-06 at 11 54 44 AM" src="https://github.com/user-attachments/assets/1dc188b6-fb92-4120-b387-1c7a15086a07" /># Slime-Slider
 Immerse yourself into Slime Slider, literally! This Match-3 game is all about controlled match-making, because YOU will controlling these little slimes and buddying them up with their friends, As these lil guys get sad, they begin to glow, that's when YOU take over! Possess their bodies to slip' n' slide across the tiles and help make loads of the slimes' days.
 
 This game is playable on the web, on itch.io at https://the-cove.itch.io/slime-slider
@@ -23,15 +23,15 @@ Explanations of the power-ups/effects:
 6. **Big cross shape:** clears the entire grid, providing bonus matches calculated to be the higher of either the grid's rows or columns then minus one, on top of the initial cross match
 
 
-There are 18 levels in the game currently with two tutorials: one for normal match-making and the other for the three power-ups. The difficulty increases as you progress. Level 18 can soft-lock the player right now, it will be fixed in a later update. Mobile functionality is there but will most likely be slower than using a keyboard.
+There are 18 levels in the game currently with two tutorials: one for normal match-making and the other for the three power-ups. The difficulty increases as you progress, with some variables varying across levels e.g. how long a slime glows for and the interval between slimes being picked to glow. If the grid is ever left without any possible matches, it will automatically re-shuffle itself! Mobile functionality is there and should be just about as fast as a keyboard.
 
 
-<img width="570" height="985" alt="Screenshot 2026-11-08 130413" src="https://github.com/user-attachments/assets/cfbcb447-f4ca-48a9-b08a-63d99e7e20e3" />
 <img width="574" height="987" alt="Screenshot 2026-11-08 135742" src="https://github.com/user-attachments/assets/9ded6ba7-d614-4c40-8328-37b10be29a79" />
 <img width="479" height="854" alt="Screenshot 2026-11-23 at 2 52 23 AM" src="https://github.com/user-attachments/assets/c542b5aa-2bb3-4b11-9ce6-6d033c7dbb6f" />
-<img width="479" height="852" alt="Screenshot 2026-11-23 at 2 53 29 AM" src="https://github.com/user-attachments/assets/07627134-9bb7-49e4-9d8a-c3e8e50e8597" />
+<img width="1440" height="900" alt="Screenshot 2026-12-06 at 2 30 12 PM" src="https://github.com/user-attachments/assets/3aef1589-f3ec-42f6-8ba3-c1b880cc82c3" />
 <img width="481" height="853" alt="Screenshot 2026-11-29 at 5 52 42 PM" src="https://github.com/user-attachments/assets/1d02bc1d-4394-4c77-bafc-7f46c177bdaa" />
+<img width="476" height="851" alt="Screenshot 2026-12-06 at 11 54 44 AM" src="https://github.com/user-attachments/assets/d92beccf-4ce3-4487-b4b2-1352252b97d9" />
 
 
 The tilemap I used is free and made by fliegevogel on itch.io at https://fliegevogel.itch.io/tinyworld. 
-The slime sprites were made by me in pixilart.
+The slime sprites and power-up icons were made by me in pixilart.
