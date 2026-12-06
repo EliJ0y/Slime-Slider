@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://50iagn18g2o4" path="res://Assets/BaseSet.png" id="1_udswc"]
 [ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_w2kd6"]
-[ext_resource type="Resource" uid="uid://by70pe6vpmgce" path="res://Resources/levels/level_14.tres" id="3_udswc"]
+[ext_resource type="Resource" uid="uid://hcul1xxcijf4" path="res://Resources/levels/level_12.tres" id="3_1upp7"]
 [ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="4_1upp7"]
 [ext_resource type="PackedScene" uid="uid://cl7jabvd81cfv" path="res://Scenes/UI/end_screen.tscn" id="4_o3onl"]
 [ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="5_b1emg"]
@@ -3588,7 +3588,7 @@ tile_set = SubResource("TileSet_cramx")
 
 [node name="Game Manager" parent="." unique_id=421157100 instance=ExtResource("2_w2kd6")]
 position = Vector2(-8, 0)
-level_settings = ExtResource("3_udswc")
+level_settings = ExtResource("3_1upp7")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=696305111]
 

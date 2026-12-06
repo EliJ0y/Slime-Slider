@@ -137,6 +137,29 @@ func spawn_slimes():
 				grid[column].append(null)
 			else:
 				grid[column].append(create_slime(column, row))
+		
+	#keep generating until there are no instant matches at the start
+	#and that there is already a possible 1-swap match
+	var valid_starting_grid = false
+	while not valid_starting_grid:
+		var colours  = get_colours_of_grid()
+		if grid_has_match(colours):
+			regenerate_starting_grid()
+			continue
+		#1 instead of 4 so the player starts faster with a possible 1-swap match
+		var possible_match = await grid_has_possible_match(colours, 1)
+		if possible_match:
+			valid_starting_grid = true
+		else:
+			regenerate_starting_grid()
+
+func regenerate_starting_grid():
+	for column in grid.size():
+		for row in grid[column].size():
+			var slime = grid[column][row]
+			if slime != null:
+				var new_colour = randi_range(0, slime.slime_colours.size() - 1)
+				slime.set_colours_same(new_colour)
 
 func cell_positions(column: int, row: int) -> Vector2:
 	#e.g. first slime is 160 + 0 * 64, 368 + 0 *64 for (160, 368)
@@ -505,7 +528,7 @@ func grid_has_possible_match(colours: Array, max_swaps: int = 4) -> bool:
 						continue
 					if r2 >= current_colours[c2].size():
 						continue
-					if colours[c2][r2] == null:
+					if current_colours[c2][r2] == null:
 						continue
 					
 					var new_colours = current_colours.duplicate(true)
