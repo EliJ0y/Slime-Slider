@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_djsco"]
 [ext_resource type="Resource" uid="uid://v2uec4ngfkjs" path="res://Resources/levels/level_18.tres" id="3_ctkoa"]
 [ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="4_hm3kr"]
+[ext_resource type="PackedScene" uid="uid://cvw7bd2cukk73" path="res://Scenes/UI/colour_match_goals.tscn" id="4_tngp8"]
 [ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="5_tngp8"]
 [ext_resource type="Texture2D" uid="uid://b8uwjttw46n53" path="res://Assets/time-stop-icon.png" id="6_rc13k"]
 [ext_resource type="Texture2D" uid="uid://kygjyo25uws5" path="res://Assets/slip-n-slide-icon.png" id="7_44rer"]
@@ -3615,9 +3616,9 @@ vertical_alignment = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 88.0
-offset_top = 786.0
+offset_top = 787.0
 offset_right = -88.0
-offset_bottom = 927.0
+offset_bottom = 856.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 50
 horizontal_alignment = 1
@@ -3634,6 +3635,8 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Colour Match Goals" parent="CanvasLayer" unique_id=399164877 instance=ExtResource("4_tngp8")]
 
 [node name="Power-ups" type="Node2D" parent="CanvasLayer" unique_id=1746325720]
 

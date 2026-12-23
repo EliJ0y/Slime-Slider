@@ -9,6 +9,24 @@ var slime_prefab = preload("res://Scenes/slime.tscn")
 
 @onready var pause_screen: CanvasLayer = $"../Pause Screen"
 
+
+@onready var colour_match_labels: Dictionary = {
+	0: $"../CanvasLayer/Colour Match Goals/Green/Green Matches",
+	1: $"../CanvasLayer/Colour Match Goals/Blue/Blue Matches",
+	2: $"../CanvasLayer/Colour Match Goals/Yellow/Yellow Matches",
+	3: $"../CanvasLayer/Colour Match Goals/Red/Red Matches",
+	4: $"../CanvasLayer/Colour Match Goals/Purple/Purple Matches",
+}
+@onready var colour_goals = {
+		0: level_settings.green_matches,
+		1: level_settings.blue_matches,
+		2: level_settings.yellow_matches,
+		3: level_settings.red_matches,
+		4: level_settings.purple_matches
+	}
+var colour_matches_made: Dictionary = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0}
+
+
 @onready var powerup_animation: CanvasLayer = $"../Power-up Animation"
 @onready var sameification_texture = preload("uid://wudyon7726yy")
 @onready var time_stop_texture = preload("uid://b8uwjttw46n53")
@@ -66,6 +84,7 @@ func _ready() -> void:
 	$"../CanvasLayer/Time Left Value".text = str(time_left)
 	$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches) + " Matches Left!"
 	$"../CanvasLayer/Highscore".text = "Extra Matches Highscore: " + str(LevelHighscores.get_highscores(level))
+	update_colour_goals_ui()
 	
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
@@ -123,12 +142,13 @@ func _process(delta: float) -> void:
 	
 	if time_left > 0:
 		time_left -= delta
+		$"../CanvasLayer/Time Left Value".text = str(roundi(time_left))
 		if not general_matches_made >= level_settings.general_matches:
-			$"../CanvasLayer/Time Left Value".text = str(roundi(time_left))
 			$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches - general_matches_made) + " Matches Left!"
+		elif colour_goals_met():
+			$"../CanvasLayer/Objective Label".text = str(general_matches_made - level_settings.general_matches) + " Extra Matches!"
 		else:
-			$"../CanvasLayer/Time Left Value".text = str(roundi(time_left))
-			$"../CanvasLayer/Objective Label".text = str(general_matches_made - level_settings.general_matches) + " Extra Matches\nWell done!"
+			$"../CanvasLayer/Objective Label".text = "Colour Matches Left!"
 	win_or_lose()
 
 
@@ -342,6 +362,16 @@ func save_colours_adjacent(colours_adjacent: Array, matched_slimes_groups: Array
 	matched_slimes_groups.append(merged_slime_group)
 
 
+func update_colour_goals_ui():
+	for colour in colour_match_labels:
+		colour_match_labels[colour].text = str(maxi(0, colour_goals[colour] - colour_matches_made[colour]))
+
+func colour_goals_met() -> bool:
+	for colour in colour_goals:
+		if colour_matches_made[colour] < colour_goals[colour]:
+			return false
+	return true
+
 func resolve_matches(award_powerups: bool = true):
 	if resolving_slimes:
 		return
@@ -354,6 +384,9 @@ func resolve_matches(award_powerups: bool = true):
 	while not matched_slimes_groups.is_empty():
 		#adds a point for each unique match
 		general_matches_made += matched_slimes_groups.size()
+		for group in matched_slimes_groups:
+			colour_matches_made[group[0].slime_colour] += 1
+		update_colour_goals_ui()
 		
 		var matched_slimes: Array = []
 		for group in matched_slimes_groups:
@@ -363,7 +396,10 @@ func resolve_matches(award_powerups: bool = true):
 		if award_powerups:
 			var earned_powerups: Array = []
 			for group in matched_slimes_groups:
-				earned_powerups.append_array(get_match_powerups(group))
+				var group_powerups = get_match_powerups(group)
+				for powerup in group_powerups:
+					powerup["colour"] = group[0].slime_colour
+				earned_powerups.append_array(group_powerups)
 			apply_powerups(earned_powerups, matched_slimes)
 		
 		#moved here as some powerups/effects provide bonus matches
@@ -380,6 +416,11 @@ func resolve_matches(award_powerups: bool = true):
 	if controlled_slime != null:
 		controlled_slime.on_slime_selected()
 	resolving_slimes = false
+
+func add_extra_matches(amount: int, colour: int):
+	general_matches_made += amount
+	colour_matches_made[colour] += amount
+	update_colour_goals_ui()
 
 func update_highscore_label():
 	var extra_matches = general_matches_made - level_settings.general_matches
@@ -730,13 +771,14 @@ func apply_powerups(earned_powerups: Array, matched_slimes: Array):
 			"sameification", "time_stop", "slip_n_slide":
 				powerups[powerup["type"]] += 1
 			"clear_lines":
-				general_matches_made += 1
+				add_extra_matches(1, powerup["colour"])
 				add_cells_to_clear(clear_lines(powerup["match"]), matched_slimes)
 			"small_cross":
-				general_matches_made += 2
+				add_extra_matches(2, powerup["colour"])
 				add_cells_to_clear(clear_crosses(powerup["centre"], 2), matched_slimes)
 			"big_cross":
-				general_matches_made += (maxi(level_settings.grid_columns, level_settings.grid_rows) - 1)
+				var general_matches_to_add = (maxi(level_settings.grid_columns, level_settings.grid_rows) - 1)
+				add_extra_matches(general_matches_to_add, powerup["colour"])
 				add_cells_to_clear(get_all_cells(), matched_slimes)
 	update_powerups_ui()
 
@@ -909,7 +951,7 @@ func win_or_lose():
 		pause_screen.escape_button.visible = false
 		
 		level_ended = true
-		if general_matches_made >= level_settings.general_matches:
+		if general_matches_made >= level_settings.general_matches and colour_goals_met():
 			var extra_matches = general_matches_made - level_settings.general_matches
 			var new_highscore = LevelHighscores.increase_highscore(level, extra_matches)
 			LevelHighscores.unlock_next_level(level.trim_prefix("level_").to_int())

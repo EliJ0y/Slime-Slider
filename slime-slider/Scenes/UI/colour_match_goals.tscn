@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://cvw7bd2cukk73"]
+
+[ext_resource type="Texture2D" uid="uid://dr8kn8gfifu1w" path="res://Assets/green-slime.png" id="1_ft3t4"]
+[ext_resource type="Texture2D" uid="uid://dd86wvbfpoyrk" path="res://Assets/blue-slime.png" id="2_ujybc"]
+[ext_resource type="Texture2D" uid="uid://bo0a0l7bxmynq" path="res://Assets/yellow-slime.png" id="3_jf3mb"]
+[ext_resource type="Texture2D" uid="uid://b8jc1br8ejudn" path="res://Assets/red-slime.png" id="4_4xxtd"]
+[ext_resource type="Texture2D" uid="uid://no070bylaud0" path="res://Assets/purple-slime.png" id="5_pb7j7"]
+
+[node name="Colour Match Goals" type="Node2D" unique_id=399164877]
+position = Vector2(16, 96)
+
+[node name="Green" type="Sprite2D" parent="." unique_id=1799778779]
+position = Vector2(128, 800)
+texture = ExtResource("1_ft3t4")
+
+[node name="Green Matches" type="Label" parent="Green" unique_id=1223305689]
+offset_left = 48.0
+offset_top = -32.0
+offset_right = 88.0
+offset_bottom = 31.0
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Blue" type="Sprite2D" parent="." unique_id=1615576632]
+position = Vector2(272, 800)
+texture = ExtResource("2_ujybc")
+
+[node name="Blue Matches" type="Label" parent="Blue" unique_id=1468502607]
+offset_left = 48.0
+offset_top = -32.0
+offset_right = 88.0
+offset_bottom = 31.0
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Yellow" type="Sprite2D" parent="." unique_id=20139263]
+position = Vector2(416, 800)
+texture = ExtResource("3_jf3mb")
+
+[node name="Yellow Matches" type="Label" parent="Yellow" unique_id=1074300342]
+offset_left = 48.0
+offset_top = -32.0
+offset_right = 88.0
+offset_bottom = 31.0
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Red" type="Sprite2D" parent="." unique_id=141388697]
+position = Vector2(200, 888)
+texture = ExtResource("4_4xxtd")
+
+[node name="Red Matches" type="Label" parent="Red" unique_id=165984833]
+offset_left = 48.0
+offset_top = -32.0
+offset_right = 88.0
+offset_bottom = 31.0
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Purple" type="Sprite2D" parent="." unique_id=2095958278]
+position = Vector2(344, 888)
+texture = ExtResource("5_pb7j7")
+
+[node name="Purple Matches" type="Label" parent="Purple" unique_id=1488753477]
+offset_left = 48.0
+offset_top = -32.0
+offset_right = 88.0
+offset_bottom = 31.0
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true

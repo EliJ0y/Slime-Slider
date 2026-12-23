@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_mqmnh"]
 [ext_resource type="PackedScene" uid="uid://cl7jabvd81cfv" path="res://Scenes/UI/end_screen.tscn" id="3_d3wvf"]
 [ext_resource type="Resource" uid="uid://cltlptpgras6g" path="res://Resources/levels/level_16.tres" id="3_mqmnh"]
+[ext_resource type="PackedScene" uid="uid://cvw7bd2cukk73" path="res://Scenes/UI/colour_match_goals.tscn" id="4_a5g8x"]
 [ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="4_iitc2"]
 [ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="5_cgl0a"]
 [ext_resource type="Texture2D" uid="uid://b8uwjttw46n53" path="res://Assets/time-stop-icon.png" id="6_f7boj"]
@@ -3610,13 +3611,13 @@ offset_bottom = 190.0
 theme_override_font_sizes/font_size = 50
 horizontal_alignment = 1
 
-[node name="Objective Label" type="Label" parent="CanvasLayer" unique_id=1319893922]
+[node name="Objective Label" type="Label" parent="CanvasLayer" unique_id=555678720]
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 88.0
-offset_top = 786.0
+offset_top = 787.0
 offset_right = -88.0
-offset_bottom = 927.0
+offset_bottom = 856.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 50
 horizontal_alignment = 1
@@ -3633,6 +3634,8 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Colour Match Goals" parent="CanvasLayer" unique_id=399164877 instance=ExtResource("4_a5g8x")]
 
 [node name="Power-ups" type="Node2D" parent="CanvasLayer" unique_id=536161833]
 

@@ -8,6 +8,11 @@ class_name levels_resource
 @export var pick_glow_interval: float
 @export var level_time: float
 @export var general_matches: int
+@export var green_matches: int
+@export var blue_matches: int
+@export var yellow_matches: int
+@export var red_matches: int
+@export var purple_matches: int
 @export var grid_columns: int
 @export var grid_rows: int
 @export var cell_size: int = 64
