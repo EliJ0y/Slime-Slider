@@ -62,9 +62,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = 160.0
-offset_top = -90.0
+offset_top = -128.0
 offset_right = -160.0
-offset_bottom = 28.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 60
@@ -77,9 +77,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = 160.0
-offset_top = 62.0
+offset_top = 24.0
 offset_right = -160.0
-offset_bottom = 180.0
+offset_bottom = 144.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 60
@@ -92,15 +92,31 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = 160.0
-offset_top = 214.0
+offset_top = 176.0
 offset_right = -160.0
-offset_bottom = 332.0
+offset_bottom = 296.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 60
 text = "Levels"
 
+[node name="Settings" type="Button" parent="Control" unique_id=663096843]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 160.0
+offset_top = 328.0
+offset_right = -160.0
+offset_bottom = 448.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "Settings"
+
 [connection signal="pressed" from="Escape Button" to="." method="_on_escape_button_pressed"]
 [connection signal="pressed" from="Control/Resume Button" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="Control/Restart Button" to="." method="_on_restart_button_pressed"]
 [connection signal="pressed" from="Control/Levels" to="." method="_on_levels_pressed"]
+[connection signal="pressed" from="Control/Settings" to="." method="_on_levels_pressed"]

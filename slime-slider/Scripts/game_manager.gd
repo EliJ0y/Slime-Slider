@@ -3,6 +3,11 @@ extends Node2D
 signal level_won(next_level_path, extra_matches, highscore, new_highscore)
 signal level_lost()
 
+@onready var bg_music = preload("res://Audio/Music/bg-music.wav")
+@onready var slime_sliding_sfx = preload("res://Audio/SFX/slime-sliding.wav")
+@onready var slime_match_sfx = preload("res://Audio/SFX/slime-match.wav")
+
+
 @export var level_settings: levels_resource
 @onready var slimes_parent_node: Node = $"../Slimes"
 var slime_prefab = preload("res://Scenes/slime.tscn")
@@ -79,6 +84,7 @@ var level: String
 
 func _ready() -> void:
 	level = get_tree().current_scene.scene_file_path.get_file().get_basename()
+	GlobalAudio.play_music(bg_music, 5.0)
 	time_left = level_settings.level_time
 	pause_screen.level_paused.connect(pause)
 	$"../CanvasLayer/Time Left Value".text = str(time_left)
@@ -203,6 +209,7 @@ func cell_positions(column: int, row: int) -> Vector2:
 	return Vector2(start_spawn_x + column * cell_size, start_spawn_y + row * cell_size)
 
 func on_slime_moved():
+	GlobalAudio.play_sfx(slime_sliding_sfx)
 	rebuild_grid()
 	await after_board_change()
 
@@ -404,6 +411,7 @@ func resolve_matches(award_powerups: bool = true):
 		
 		#moved here as some powerups/effects provide bonus matches
 		update_highscore_label()
+		GlobalAudio.play_sfx(slime_match_sfx)
 		
 		await fade_out_slimes(matched_slimes)
 		drop_slimes()
@@ -879,9 +887,6 @@ func use_slip_n_slide():
 	update_powerups_ui()
 	slip_n_slide = true
 	set_speed(1.5)
-	$"../CanvasLayer/Power-ups/Slip N' Slide/Slip N' Slide Panel".visible = true
-	await get_tree().create_timer(0.5).timeout
-	$"../CanvasLayer/Power-ups/Slip N' Slide/Slip N' Slide Panel".visible = false
 	await get_tree().create_timer(15.0).timeout
 	set_speed(1.0)
 	slip_n_slide = false
