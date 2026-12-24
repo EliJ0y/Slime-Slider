@@ -15,6 +15,8 @@ signal level_lost()
 var slime_prefab = preload("res://Scenes/slime.tscn")
 
 @onready var pause_screen: CanvasLayer = $"../Pause Screen"
+var info_screen = preload("res://Scenes/new_mechanic_info.tscn")
+var showing_info = false
 
 
 @onready var colour_match_labels: Dictionary = {
@@ -99,6 +101,15 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
 	update_powerups_ui()
 	
+	#info pop up for new mechanics
+	if level_settings.new_mechanic_title != "":
+		showing_info = true
+		var popup = info_screen.instantiate()
+		add_child(popup)
+		popup.show_info(level_settings.new_mechanic_title, level_settings.new_mechanic_info)
+		await popup.closed
+		showing_info = false
+	
 	find_grid_gaps()
 	await spawn_slimes()
 	print(find_disconnected_regions().size())
@@ -124,6 +135,8 @@ func update_powerups_ui():
 	$"../CanvasLayer/Power-ups/Slip N' Slide/Slip N' Slide Uses/Number of Uses".text = str(powerups["slip_n_slide"])
 
 func _process(delta: float) -> void:
+	if showing_info:
+		return
 	if level_ended: 
 		return
 	
@@ -323,12 +336,19 @@ func on_slime_stopped_glowing(slime):
 
 
 #melting slimes code
+#if specific slimes are marked to melt, then the first loop if not ->
 #shuffle to randomise then set the first however many slimes needed as melting
 func pick_melting_slimes():
-	var possible_slimes = slimes.duplicate()
-	possible_slimes.shuffle()
-	for i in level_settings.melting_slimes:
-		possible_slimes[i].set_melting_slime(true)
+	for cell in level_settings.melting_slimes:
+		var slime = slime_at(cell)
+		if slime != null:
+			slime.set_melting_slime(true)
+	
+	if level_settings.melting_slimes.is_empty():
+		var possible_slimes = slimes.duplicate()
+		possible_slimes.shuffle()
+		for i in level_settings.number_of_melting_slimes:
+			possible_slimes[i].set_melting_slime(true)
 
 func reform_melting_slimes(matched_slimes: Array):
 	for slime in matched_slimes:
@@ -922,7 +942,7 @@ func use_sameification():
 	for pair in [[Vector2i.LEFT, Vector2i.RIGHT], [Vector2i.UP, Vector2i.DOWN]]:
 		var a_slime = slime_at(cell + pair[0])
 		var b_slime = slime_at(cell + pair[1])
-		if (a_slime != null and b_slime != null) and (not a_slime.is_locked and not b_slime.is_locked):
+		if (a_slime != null and b_slime != null) and (not a_slime.is_locked and not b_slime.is_locked) and (not a_slime.is_melting and not b_slime.is_melting):
 			var colour = controlled_slime.slime_colour
 			playing_animation = true
 			GlobalAudio.play_sfx(slime_match_sfx)

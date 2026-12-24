@@ -9,7 +9,14 @@ var yellow_slime = preload("res://Assets/yellow-slime.png")
 var red_slime = preload("res://Assets/red-slime.png")
 var purple_slime = preload("res://Assets/purple-slime.png")
 
+var green_melting_slime = preload("res://Assets/green-melting-slime.png")
+var blue_melting_slime = preload("res://Assets/blue-melting-slime.png")
+var yellow_melting_slime = preload("res://Assets/yellow-melting-slime.png")
+var red_melting_slime = preload("res://Assets/red-melting-slime.png")
+var purple_melting_slime = preload("res://Assets/purple-melting-slime.png")
+
 var slime_colours: Array = [green_slime, blue_slime, yellow_slime, red_slime, purple_slime]
+var slime_melting_colours: Array = [green_melting_slime, blue_melting_slime, yellow_melting_slime, red_melting_slime, purple_melting_slime]
 @export var slime_colour: int
 
 const cell_size = 64
@@ -155,14 +162,17 @@ func slime_stop_glowing():
 	stopped_glowing.emit(self) 
 
 #to change the colours of neighbouring slimes during sameification
+#and also to change to melting sprites if slime is melting
 func set_colours_same(new_colour: int):
 	slime_colour = new_colour
-	$"Slime Sprite".texture = slime_colours[slime_colour]
+	var textures
+	if is_melting:
+		textures = slime_melting_colours
+	else:
+		textures = slime_colours
+	$"Slime Sprite".texture = textures[slime_colour]
 
 
 func set_melting_slime(melting: bool):
 	is_melting = melting
-	if is_melting:
-		$"Slime Sprite".scale.y = 0.5
-	else: 
-		$"Slime Sprite".scale.y = 1.0
+	set_colours_same(slime_colour)

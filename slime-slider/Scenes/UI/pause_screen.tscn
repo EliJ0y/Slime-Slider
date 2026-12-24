@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://pleuapty23m2" path="res://Scenes/UI/settings.tscn" id="3_yb6qg"]
 
 [node name="Pause Screen" type="CanvasLayer" unique_id=373642375]
+layer = 3
 script = ExtResource("1_tqq60")
 
 [node name="Escape Button" type="TextureButton" parent="." unique_id=10634371]
