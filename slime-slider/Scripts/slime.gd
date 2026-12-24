@@ -89,7 +89,7 @@ func _input(event) -> void:
 func move_one_tile(direction: Vector2i):
 	#dont start another move while any slime is still moving
 	for other in get_parent().get_children():
-		if other.get("is moving"):
+		if other.get("is_moving"):
 			return
 	
 	#e.g. Vector2i.UP is (0, -1) so this will be (0, -64) and only moves in the one direction i want

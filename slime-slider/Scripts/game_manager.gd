@@ -99,6 +99,7 @@ func _ready() -> void:
 	
 	find_grid_gaps()
 	spawn_slimes()
+	print(find_disconnected_regions().size())
 	await resolve_matches(false)
 	#if the starting grid has no possible matches
 	await shuffle_if_stuck()
@@ -618,61 +619,131 @@ func display_checking_text_after_delay():
 	if checking_grid:
 		display_checking_text = true
 
+
+#for levels with disconnected grid
+func find_disconnected_regions() -> Array:
+	var disconnected_regions = []
+	var cells_in_regions = {}
+	
+	for column in grid.size():
+		for row in grid[column].size():
+			var cell_to_check = Vector2i(column, row)
+			if cells_in_regions.has(cell_to_check) or is_cell_gap(column, row):
+				continue
+			
+			#since valid, use the cell as the start of a new region
+			var cells_in_a_region = [cell_to_check]
+			cells_in_regions[cell_to_check] = true
+			var i = 0
+			while i < cells_in_a_region.size():
+				var cell = cells_in_a_region[i]
+				for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					var neighbouring_cell = cell + direction
+					#outside of the grid
+					if (neighbouring_cell.x < 0 or neighbouring_cell.x >= grid.size()) or (neighbouring_cell.y < 0 or neighbouring_cell.y >= grid[0].size()):
+						continue
+					#already in a region or is just a gap
+					if cells_in_regions.has(neighbouring_cell) or is_cell_gap(neighbouring_cell.x, neighbouring_cell.y):
+						continue
+					cells_in_regions[neighbouring_cell] = true
+					cells_in_a_region.append(neighbouring_cell)
+				i += 1
+			
+			disconnected_regions.append(cells_in_a_region)
+	return disconnected_regions
+
+func get_colours_of_a_region(region: Array, new_colours: Array = []) -> Array:
+	var colours = []
+	
+	#build a blank grid
+	for column in grid.size():
+		var line = []
+		#resize the array to the larger size which initialises new elements with null
+		line.resize(grid[column].size())
+		colours.append(line)
+	
+	#get the colours of slimes in the region
+	for i in region.size():
+		var cell = region[i]
+		if not new_colours.is_empty():
+			#test colours to find a good arrangement to shuffle to
+			colours[cell.x][cell.y] = new_colours[i]
+		else:
+			#the current colours in the region
+			var slime = slime_at(cell)
+			if slime != null:
+				colours[cell.x][cell.y] = slime.slime_colour
+	
+	return colours
+
 #shuffles when no more matches are possible (only in the immediate swap range rn tho unfortunately)
 func shuffle_if_stuck():
 	if time_stopped or resolving_slimes or level_paused or level_ended:
 		return
 	
-	checking_grid = true
-	display_checking_text = false
-	display_checking_text_after_delay()
-	var possible_match = await grid_has_possible_match(get_colours_of_grid(), 4)
-	checking_grid = false
-	display_checking_text = false
-	if not possible_match:
-		await shuffle_board()
+	var regions = find_disconnected_regions()
+	var fully_connected_board = regions.size() == 1
+	for region in regions:
+		if fully_connected_board:
+			checking_grid = true
+			display_checking_text = false
+			display_checking_text_after_delay()
+		var possible_matches = await grid_has_possible_match(get_colours_of_a_region(region), 4)
+		checking_grid = false
+		display_checking_text = false
+		if not possible_matches:
+			await shuffle_region(region, fully_connected_board)
 
-func shuffle_board():
-	var grid_slimes: Array = []
-	var colour_list: Array = []
-	for column in grid.size():
-		for row in grid[column].size():
-			var slime = grid[column][row]
-			if slime != null:
-				grid_slimes.append(slime)
-				colour_list.append(slime.slime_colour)
-	if grid_slimes.size() < 3:
+func shuffle_region(region: Array, fully_connected_board: bool):
+	while resolving_slimes:
+		await get_tree().process_frame
+	#turn each cell into its slime
+	var targets: Array = region.map(slime_at)
+	if time_stopped or level_paused or level_ended or targets.has(null):
+		return
+	if targets.any(func(s): return s.is_moving or s.is_locked):
 		return
 	
-	#don't allow clicks
-	resolving_slimes = true
-	if controlled_slime != null:
+	if fully_connected_board:
+		resolving_slimes = true
+		shuffling_grid = true
+	
+	if controlled_slime in targets:
 		controlled_slime.unselect_slime()
+		controlled_slime = null
+	for slime in targets:
+		slime.is_locked = true
+		if slime.is_glowing:
+			slime.slime_stop_glowing()
 	
-	#shuffle until at least one possible match but no instant matches
-	var valid_shuffle = false
-	while not valid_shuffle:
-		colour_list.shuffle()
-		var colours = get_colours_of_grid(colour_list)
-		var possible_match = await grid_has_possible_match(colours, 4)
-		if not grid_has_match(colours) and possible_match:
-			valid_shuffle = true
+	var colour_list = targets.map(func(s): return s.slime_colour)
+	var found_new_good_arrangement = false
+	for attempt in 100:
+		colour_list = colour_list.map(func(c): return randi_range(0, 4))
+		var colours = get_colours_of_a_region(region, colour_list)
+		#dont want an instant match
+		if grid_has_match(colours):
+			continue
+		#successful if theres possible moves
+		if await grid_has_possible_match(colours, 4):
+			found_new_good_arrangement = true
+			break
 	
-	#fade the slimes out, shuffle colours, fade back in
-	shuffling_grid = true
-	for slime in grid_slimes:
-		create_tween().tween_property(slime, "modulate:a", 0.0, fade_time)
-	await get_tree().create_timer(fade_time).timeout
-	for i in grid_slimes.size():
-		grid_slimes[i].set_colours_same(colour_list[i])
-	for slime in grid_slimes:
-		create_tween().tween_property(slime, "modulate:a", 1.0, fade_time)
-	await get_tree().create_timer(fade_time).timeout
+	if found_new_good_arrangement:
+		for slime in targets:
+			create_tween().tween_property(slime, "modulate:a", 0.0, fade_time)
+		await get_tree().create_timer(fade_time).timeout
+		for i in targets.size():
+			targets[i].set_colours_same(colour_list[i])
+			create_tween().tween_property(targets[i], "modulate:a", 1.0, fade_time)
+		await get_tree().create_timer(fade_time).timeout
 	
-	#if controlled_slime != null:
-		#controlled_slime.on_slime_selected()
-	resolving_slimes = false
-	shuffling_grid = false
+	for slime in targets:
+		slime.is_locked = false
+	if fully_connected_board:
+		resolving_slimes = false
+		shuffling_grid = false
+	pick_glowing_slimes(true)
 
 
 #Power-ups code
