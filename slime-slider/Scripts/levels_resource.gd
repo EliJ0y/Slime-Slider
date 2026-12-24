@@ -3,7 +3,6 @@ extends Resource
 class_name levels_resource
 
 @export_file(".tscn") var next_level_path: String
-@export var slimes_count: int
 @export var glow_time: float
 @export var pick_glow_interval: float
 @export var level_time: float
@@ -18,3 +17,4 @@ class_name levels_resource
 @export var cell_size: int = 64
 @export var start_spawn_x: int
 @export var start_spawn_y: int
+@export var melting_slimes: int = 0

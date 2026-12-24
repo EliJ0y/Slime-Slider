@@ -20,6 +20,7 @@ var is_glowing = false
 var is_locked = false
 var glow_time = 2.0
 var glow_timer: Timer #so each slime's glow stops after the correct duration
+var is_melting = false
 
 var slime_selected = false
 var swipe_total_distance := Vector2.ZERO
@@ -102,7 +103,7 @@ func move_one_tile(direction: Vector2i):
 		var collided_object = collision.get_collider()
 		if collided_object is CharacterBody2D:
 			#ignore slimes locked in time stop
-			if collided_object.is_locked:
+			if collided_object.is_locked or collided_object.is_melting:
 				return
 			#move other slime first so controlled slime's global position hasnt updated yet
 			collided_object.move_animation(global_position)
@@ -140,7 +141,7 @@ func _physics_process(delta: float) -> void:
 	get_input()
 
 func slime_glowing():
-	if !is_glowing and !is_locked:
+	if !is_glowing and !is_locked and !is_melting:
 		is_glowing = true
 		$"White Border".visible = true
 		glow_timer.start(glow_time)
@@ -157,3 +158,11 @@ func slime_stop_glowing():
 func set_colours_same(new_colour: int):
 	slime_colour = new_colour
 	$"Slime Sprite".texture = slime_colours[slime_colour]
+
+
+func set_melting_slime(melting: bool):
+	is_melting = melting
+	if is_melting:
+		$"Slime Sprite".scale.y = 0.5
+	else: 
+		$"Slime Sprite".scale.y = 1.0

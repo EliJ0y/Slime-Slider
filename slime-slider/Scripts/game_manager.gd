@@ -97,18 +97,16 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
-	powerups["sameification"] = 5
-	powerups["time_stop"] = 5
 	update_powerups_ui()
 	
 	find_grid_gaps()
-	spawn_slimes()
+	await spawn_slimes()
 	print(find_disconnected_regions().size())
 	await resolve_matches(false)
 	#if the starting grid has no possible matches
 	await shuffle_if_stuck()
 	
-	await get_tree().create_timer(1.0).timeout
+	await wait(1.0)
 	pick_glowing_slimes()
 	glowing_slime_cycle()
 
@@ -156,12 +154,23 @@ func _process(delta: float) -> void:
 		$"../CanvasLayer/Time Left Value".text = str(roundi(time_left))
 		if not general_matches_made >= level_settings.general_matches:
 			$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches - general_matches_made) + " Matches Left!"
-		elif colour_goals_met():
-			$"../CanvasLayer/Objective Label".text = str(general_matches_made - level_settings.general_matches) + " Extra Matches!"
-		else:
+		elif not colour_goals_met():
 			$"../CanvasLayer/Objective Label".text = "Colour Matches Left!"
+		elif melting_slimes_left() > 0:
+			$"../CanvasLayer/Objective Label".text = str(melting_slimes_left()) + " Still Melting!"
+		else: 
+			$"../CanvasLayer/Objective Label".text = str(general_matches_made - level_settings.general_matches) + " Extra Matches!"
 	win_or_lose()
 
+
+#created so that pressing restart always restarts the levels without errors
+func wait(seconds: float):
+	var timer = Timer.new()
+	timer.one_shot = true
+	add_child(timer)
+	timer.start(seconds)
+	await timer.timeout
+	timer.queue_free()
 
 func create_slime(column: int, row: int):
 	var new_slime = slime_prefab.instantiate()
@@ -185,6 +194,8 @@ func spawn_slimes():
 				grid[column].append(null)
 			else:
 				grid[column].append(create_slime(column, row))
+		
+	pick_melting_slimes()
 		
 	#keep generating until there are no instant matches at the start
 	#and that there is already a possible 1-swap matchm
@@ -279,14 +290,14 @@ func on_slime_clicked():
 func pick_glowing_slimes(only_when_none_glowing: bool = false):
 	#wait for the board to go back to normal then glow to reduce waiting time
 	while resolving_slimes:
-		await get_tree().process_frame
+		await wait(0.01)
 	if level_paused or level_ended:
 		return
 	#only_when_none_glowing is set to true at places where glows would have stopped
 	if only_when_none_glowing and slimes.any(func(slime): return slime.is_glowing):
 		return
 	#filters out the already glowing slimes
-	var not_glowing_slimes = slimes.filter(func(slime): return not slime.is_glowing and not slime.is_locked)
+	var not_glowing_slimes = slimes.filter(func(slime): return not slime.is_glowing and not slime.is_locked and not slime.is_melting)
 	#will only pick slimes that arent already glowing
 	if not_glowing_slimes.is_empty():
 		return
@@ -295,7 +306,7 @@ func pick_glowing_slimes(only_when_none_glowing: bool = false):
 func glowing_slime_cycle():
 	#gets called in ready and runs during the level to continually pick new glowing slimes
 	while time_left > 2.5:
-		await get_tree().create_timer(level_settings.pick_glow_interval).timeout
+		await wait(level_settings.pick_glow_interval)
 		#no regular glow cycle during time_stop
 		if time_stopped:
 			continue
@@ -309,6 +320,26 @@ func on_slime_stopped_glowing(slime):
 	#in time_stop, pick a new slime to glow immediately after the old glow expires
 	if time_stopped and not slime.is_locked:
 		pick_glowing_slimes(true)
+
+
+#melting slimes code
+#shuffle to randomise then set the first however many slimes needed as melting
+func pick_melting_slimes():
+	var possible_slimes = slimes.duplicate()
+	possible_slimes.shuffle()
+	for i in level_settings.melting_slimes:
+		possible_slimes[i].set_melting_slime(true)
+
+func reform_melting_slimes(matched_slimes: Array):
+	for slime in matched_slimes:
+		var cell = cell_of(slime)
+		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var neighbouring_slime = slime_at(cell + direction)
+			if neighbouring_slime != null and neighbouring_slime.is_melting:
+				neighbouring_slime.set_melting_slime(false)
+
+func melting_slimes_left() -> int:
+	return (slimes.filter(func(s): return s.is_melting)).size()
 
 
 func find_matches() -> Array:
@@ -334,7 +365,7 @@ func find_matches() -> Array:
 	return matched_slimes_groups
 
 func scan_slimes(slime, colours_adjacent: Array, matched_slimes_groups: Array) -> Array:
-	if slime == null:
+	if slime == null or slime.is_melting:
 		save_colours_adjacent(colours_adjacent, matched_slimes_groups)
 		return []
 	
@@ -417,12 +448,13 @@ func resolve_matches(award_powerups: bool = true):
 		#moved here as some powerups/effects provide bonus matches
 		update_highscore_label()
 		play_match_sound(earned_powerups)
+		reform_melting_slimes(matched_slimes)
 		
 		await fade_out_slimes(matched_slimes)
 		drop_slimes()
-		await get_tree().create_timer(drop_time).timeout
+		await wait(drop_time)
 		respawn_slimes()
-		await get_tree().create_timer(fade_time).timeout
+		await wait(fade_time)
 		matched_slimes_groups = find_matches()
 	
 	#give control back since the grid is done changing
@@ -447,7 +479,7 @@ func fade_out_slimes(matched_slimes: Array):
 		#fade the slimes out into transparency
 		fade_tween.tween_property(slime, "modulate:a", 0.0, fade_time)
 	#wait for the fade to finish then remove the slimes
-	await get_tree().create_timer(fade_time).timeout
+	await wait(fade_time)
 	for slime in matched_slimes:
 		remove_slimes(slime)
 
@@ -508,7 +540,7 @@ func get_colours_of_grid(new_colours: Array = []) -> Array:
 		for row in grid[column].size():
 			var slime = grid[column][row]
 			#check for grid gaps
-			if slime == null:
+			if slime == null or slime.is_melting:
 				colours[column].append(null)
 			elif new_colours.is_empty():
 				colours[column].append(slime.slime_colour)
@@ -578,7 +610,7 @@ func grid_has_possible_match(colours: Array, max_swaps: int = 4) -> bool:
 	while queue_index < queue.size():
 		#give time to update the UI to "Checking"
 		if queue_index % 100 == 0:
-			await get_tree().process_frame
+			await wait(0.01)
 		var current = queue[queue_index]
 		queue_index += 1
 		var current_colours  = current["colours"]
@@ -619,7 +651,7 @@ func grid_has_possible_match(colours: Array, max_swaps: int = 4) -> bool:
 	return false
 
 func display_checking_text_after_delay():
-	await get_tree().create_timer(display_checking_delay).timeout
+	await wait(display_checking_delay)
 	if checking_grid:
 		display_checking_text = true
 
@@ -669,13 +701,13 @@ func get_colours_of_a_region(region: Array, new_colours: Array = []) -> Array:
 	#get the colours of slimes in the region
 	for i in region.size():
 		var cell = region[i]
-		if not new_colours.is_empty():
-			#test colours to find a good arrangement to shuffle to
-			colours[cell.x][cell.y] = new_colours[i]
-		else:
-			#the current colours in the region
-			var slime = slime_at(cell)
-			if slime != null:
+		var slime = slime_at(cell)
+		if slime != null and not slime.is_melting:
+			if not new_colours.is_empty():
+				#test colours to find a good arrangement to shuffle to
+				colours[cell.x][cell.y] = new_colours[i]
+			else:
+				#the current colours in the region
 				colours[cell.x][cell.y] = slime.slime_colour
 	
 	return colours
@@ -700,7 +732,7 @@ func shuffle_if_stuck():
 
 func shuffle_region(region: Array, fully_connected_board: bool):
 	while resolving_slimes:
-		await get_tree().process_frame
+		await wait(0.01)
 	#turn each cell into its slime
 	var targets: Array = region.map(slime_at)
 	if time_stopped or level_paused or level_ended or targets.has(null):
@@ -736,11 +768,11 @@ func shuffle_region(region: Array, fully_connected_board: bool):
 	if found_new_good_arrangement:
 		for slime in targets:
 			create_tween().tween_property(slime, "modulate:a", 0.0, fade_time)
-		await get_tree().create_timer(fade_time).timeout
+		await wait(fade_time)
 		for i in targets.size():
 			targets[i].set_colours_same(colour_list[i])
 			create_tween().tween_property(targets[i], "modulate:a", 1.0, fade_time)
-		await get_tree().create_timer(fade_time).timeout
+		await wait(fade_time)
 	
 	for slime in targets:
 		slime.is_locked = false
@@ -967,7 +999,7 @@ func use_slip_n_slide():
 	update_powerups_ui()
 	slip_n_slide = true
 	set_speed(1.5)
-	await get_tree().create_timer(15.0).timeout
+	await wait(15.0)
 	set_speed(1.0)
 	slip_n_slide = false
 
@@ -1028,7 +1060,7 @@ func pause(is_paused: bool):
 func play_repeated(sound, times: int, gap: float):
 	for i in times:
 		GlobalAudio.play_sfx(sound)
-		await get_tree().create_timer(gap).timeout
+		await wait(gap)
 
 func play_match_sound(earned_powerups: Array):
 	var types = earned_powerups.map(func(p): return p["type"])
@@ -1061,7 +1093,7 @@ func win_or_lose():
 		pause_screen.escape_button.visible = false
 		
 		level_ended = true
-		if general_matches_made >= level_settings.general_matches and colour_goals_met():
+		if general_matches_made >= level_settings.general_matches and colour_goals_met() and melting_slimes_left() == 0:
 			var extra_matches = general_matches_made - level_settings.general_matches
 			var new_highscore = LevelHighscores.increase_highscore(level, extra_matches)
 			LevelHighscores.unlock_next_level(level.trim_prefix("level_").to_int())
