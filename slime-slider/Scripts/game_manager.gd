@@ -6,6 +6,8 @@ signal level_lost()
 @onready var bg_music = preload("res://Audio/Music/bg-music.wav")
 @onready var slime_sliding_sfx = preload("res://Audio/SFX/slime-sliding.wav")
 @onready var slime_match_sfx = preload("res://Audio/SFX/slime-match.wav")
+@onready var ice_clink_sfx = preload("res://Audio/SFX/ice-clink.wav")
+@onready var fast_whoosh_sfx = preload("res://Audio/SFX/fast-whoosh.wav")
 
 
 @export var level_settings: levels_resource
@@ -95,6 +97,8 @@ func _ready() -> void:
 	$"../CanvasLayer/Power-ups/Sameification".pressed.connect(use_sameification)
 	$"../CanvasLayer/Power-ups/Time Stop".pressed.connect(use_time_stop)
 	$"../CanvasLayer/Power-ups/Slip N' Slide".pressed.connect(use_slip_n_slide)
+	powerups["sameification"] = 5
+	powerups["time_stop"] = 5
 	update_powerups_ui()
 	
 	find_grid_gaps()
@@ -401,8 +405,8 @@ func resolve_matches(award_powerups: bool = true):
 			#makes sure each slime is appended individually and not in a lump group
 			matched_slimes.append_array(group)
 		
+		var earned_powerups: Array = []
 		if award_powerups:
-			var earned_powerups: Array = []
 			for group in matched_slimes_groups:
 				var group_powerups = get_match_powerups(group)
 				for powerup in group_powerups:
@@ -412,7 +416,7 @@ func resolve_matches(award_powerups: bool = true):
 		
 		#moved here as some powerups/effects provide bonus matches
 		update_highscore_label()
-		GlobalAudio.play_sfx(slime_match_sfx)
+		play_match_sound(earned_powerups)
 		
 		await fade_out_slimes(matched_slimes)
 		drop_slimes()
@@ -818,11 +822,11 @@ func get_powerups(cells: Dictionary) -> Array:
 				
 				if h_pos == "centre" and v_pos == "centre":
 					#small cross: match of 3 through each direction
-					if h.cells.size() == 3 and v.cells.size() == 3:
-						earned_powerups.append({"type": "small_cross", "centre": cell})
-					else:
-						#big cross: anything more than a match of 3
+					if h.cells.size() > 3 and v.cells.size() > 3:
+						#big cross: both arms of the cross more than 3 in a row
 						earned_powerups.append({"type": "big_cross", "centre": cell})
+					else:
+						earned_powerups.append({"type": "small_cross", "centre": cell})
 				#'T' match: the second match's end overlapping at centre of the first
 				elif (h_pos == "centre" and v_pos == "end") or (h_pos == "end" and v_pos == "centre"):
 					earned_powerups.append({"type": "time_stop"})
@@ -889,6 +893,8 @@ func use_sameification():
 		if (a_slime != null and b_slime != null) and (not a_slime.is_locked and not b_slime.is_locked):
 			var colour = controlled_slime.slime_colour
 			playing_animation = true
+			GlobalAudio.play_sfx(slime_match_sfx)
+			GlobalAudio.play_sfx(slime_match_sfx)
 			await powerup_animation.play_powerup_animation(sameification_texture)
 			playing_animation = false
 			a_slime.set_colours_same(colour)
@@ -904,12 +910,14 @@ func use_time_stop():
 		return
 	
 	playing_animation = true
+	GlobalAudio.play_sfx(ice_clink_sfx)
 	await powerup_animation.play_powerup_animation(time_stop_texture)
 	playing_animation = false
 	powerups["time_stop"] -= 1
 	update_powerups_ui()
 	time_stopped = true
 	time_stop_left = 10.0
+	pick_glowing_slimes(true)
 	$"../CanvasLayer/Power-ups/Time Stop/Time Stop Panel".visible = true
 
 func after_board_change():
@@ -952,6 +960,7 @@ func use_slip_n_slide():
 		return
 	
 	playing_animation = true
+	GlobalAudio.play_sfx(fast_whoosh_sfx)
 	await powerup_animation.play_powerup_animation(slip_n_slide_texture)
 	playing_animation = false
 	powerups["slip_n_slide"] -= 1
@@ -1013,6 +1022,31 @@ func pause(is_paused: bool):
 		$"../CanvasLayer/Power-ups/Sameification".visible = true
 		$"../CanvasLayer/Power-ups/Time Stop".visible = true
 		$"../CanvasLayer/Power-ups/Slip N' Slide".visible = true
+
+
+#sfx
+func play_repeated(sound, times: int, gap: float):
+	for i in times:
+		GlobalAudio.play_sfx(sound)
+		await get_tree().create_timer(gap).timeout
+
+func play_match_sound(earned_powerups: Array):
+	var types = earned_powerups.map(func(p): return p["type"])
+	
+	if "big_cross" in types:
+		play_repeated(slime_match_sfx, 10, 0.05)
+	elif "small_cross" in types:
+		play_repeated(slime_match_sfx, 5, 0.1)
+	elif "clear_lines" in types:
+		play_repeated(slime_match_sfx, 3, 0.1)
+	elif "slip_n_slide" in types:
+		GlobalAudio.play_sfx(fast_whoosh_sfx)
+	elif "time_stop" in types:
+		GlobalAudio.play_sfx(ice_clink_sfx)
+	elif "sameification" in types:
+		play_repeated(slime_match_sfx, 2, 0.1)
+	else:
+		GlobalAudio.play_sfx(slime_match_sfx)
 
 
 func win_or_lose():

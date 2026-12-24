@@ -127,6 +127,7 @@ func move_animation(target_position: Vector2):
 
 func on_slime_selected():
 	slime_selected = true
+	$"Black Border".visible = true
 	swipe_total_distance = Vector2.ZERO
 	finished_swiping = false
 	set_physics_process(true)
@@ -148,6 +149,7 @@ func slime_stop_glowing():
 	glow_timer.stop()
 	is_glowing = false
 	$"White Border".visible = false
+	$"Black Border".visible = false
 	#sends signal to game_manager.gd when a slime stops glowing
 	stopped_glowing.emit(self) 
 

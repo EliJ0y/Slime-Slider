@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://on5ntedt7hnc" path="res://Scripts/slime.gd" id="1_jokqx"]
 [ext_resource type="Texture2D" uid="uid://xyycts21rrx0" path="res://Assets/white-border.png" id="2_swwnm"]
+[ext_resource type="Texture2D" uid="uid://crnlsd5gpjxue" path="res://Assets/black-border.png" id="3_aiwxb"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3mqfk"]
 
@@ -31,6 +32,11 @@ action_mode = 0
 [node name="White Border" type="Sprite2D" parent="." unique_id=434014056]
 scale = Vector2(0.58000004, 0.58000004)
 texture = ExtResource("2_swwnm")
+
+[node name="Black Border" type="Sprite2D" parent="." unique_id=265350935]
+visible = false
+scale = Vector2(0.201, 0.202)
+texture = ExtResource("3_aiwxb")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1314686858]
 scale = Vector2(3.15, 3.15)
