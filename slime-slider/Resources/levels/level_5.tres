@@ -15,5 +15,5 @@ grid_rows = 5
 start_spawn_x = 160
 start_spawn_y = 384
 new_mechanic_title = "Colour Goals"
-new_mechanic_info = "This level requires you to make matches of specific colours to complete it! The colour and how many matches of that colour are required is written below the grid."
+new_mechanic_info = "Colour Goals require you to make matches of specific colours to complete the level! The colour and how many matches of that colour are required is written below the grid."
 metadata/_custom_type_script = "uid://dw33cjmt772pb"

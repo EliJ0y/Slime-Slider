@@ -1,19 +1,19 @@
 [gd_scene format=4 uid="uid://clrj1xrx1krw6"]
 
-[ext_resource type="Texture2D" uid="uid://50iagn18g2o4" path="res://Assets/BaseSet.png" id="1_262lr"]
-[ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_63bw3"]
-[ext_resource type="Resource" uid="uid://bm8jvqtl7ivna" path="res://Resources/levels/level_19.tres" id="3_ktpg5"]
-[ext_resource type="PackedScene" uid="uid://cvw7bd2cukk73" path="res://Scenes/UI/colour_match_goals.tscn" id="4_gr5a4"]
-[ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="5_2iq5h"]
-[ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="6_agjoh"]
-[ext_resource type="Texture2D" uid="uid://b8uwjttw46n53" path="res://Assets/time-stop-icon.png" id="7_4i7e0"]
-[ext_resource type="Texture2D" uid="uid://kygjyo25uws5" path="res://Assets/slip-n-slide-icon.png" id="8_1wrj7"]
-[ext_resource type="PackedScene" uid="uid://d0g2qtqhppabq" path="res://Scenes/UI/power_up_animation.tscn" id="9_gkews"]
-[ext_resource type="PackedScene" uid="uid://7iv13vh1jcym" path="res://Scenes/UI/pause_screen.tscn" id="10_ntf3k"]
-[ext_resource type="PackedScene" uid="uid://cl7jabvd81cfv" path="res://Scenes/UI/end_screen.tscn" id="11_0d6li"]
+[ext_resource type="Texture2D" uid="uid://50iagn18g2o4" path="res://Assets/BaseSet.png" id="1_aff08"]
+[ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_w3tbt"]
+[ext_resource type="Resource" uid="uid://bm8jvqtl7ivna" path="res://Resources/levels/level_11.tres" id="3_maul3"]
+[ext_resource type="PackedScene" uid="uid://cvw7bd2cukk73" path="res://Scenes/UI/colour_match_goals.tscn" id="4_oaj46"]
+[ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="5_nx273"]
+[ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="6_m6qbw"]
+[ext_resource type="Texture2D" uid="uid://b8uwjttw46n53" path="res://Assets/time-stop-icon.png" id="7_3uukb"]
+[ext_resource type="Texture2D" uid="uid://kygjyo25uws5" path="res://Assets/slip-n-slide-icon.png" id="8_1xtgl"]
+[ext_resource type="PackedScene" uid="uid://d0g2qtqhppabq" path="res://Scenes/UI/power_up_animation.tscn" id="9_dj67x"]
+[ext_resource type="PackedScene" uid="uid://7iv13vh1jcym" path="res://Scenes/UI/pause_screen.tscn" id="10_apg66"]
+[ext_resource type="PackedScene" uid="uid://cl7jabvd81cfv" path="res://Scenes/UI/end_screen.tscn" id="11_ck3xv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iixi8"]
-texture = ExtResource("1_262lr")
+texture = ExtResource("1_aff08")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -1197,7 +1197,7 @@ physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_iixi8")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_10co4"]
-texture = ExtResource("1_262lr")
+texture = ExtResource("1_aff08")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -2381,7 +2381,7 @@ physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_10co4")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hubum"]
-texture = ExtResource("1_262lr")
+texture = ExtResource("1_aff08")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -3570,7 +3570,7 @@ bg_color = Color(0.5529412, 0.99607843, 0.827451, 0.19607843)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ow8w2"]
 bg_color = Color(0.9254902, 0.8627451, 0.25882354, 0.3137255)
 
-[node name="Level 19" type="Node2D" unique_id=1685067880]
+[node name="Level 11" type="Node2D" unique_id=1685067880]
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1178546104]
 position = Vector2(-320, 144)
@@ -3589,9 +3589,9 @@ tile_set = SubResource("TileSet_qhxxe")
 
 [node name="Slimes" type="Node" parent="." unique_id=919596169]
 
-[node name="Game Manager" parent="." unique_id=421157100 instance=ExtResource("2_63bw3")]
+[node name="Game Manager" parent="." unique_id=421157100 instance=ExtResource("2_w3tbt")]
 position = Vector2(-8, 0)
-level_settings = ExtResource("3_ktpg5")
+level_settings = ExtResource("3_maul3")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=696305111]
 
@@ -3642,7 +3642,7 @@ theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Colour Match Goals" parent="CanvasLayer" unique_id=399164877 instance=ExtResource("4_gr5a4")]
+[node name="Colour Match Goals" parent="CanvasLayer" unique_id=399164877 instance=ExtResource("4_oaj46")]
 position = Vector2(16, 48)
 
 [node name="Power-ups" type="Node2D" parent="CanvasLayer" unique_id=1167340140]
@@ -3653,11 +3653,11 @@ offset_top = 392.0
 offset_right = 720.0
 offset_bottom = 584.0
 scale = Vector2(0.25, 0.25)
-texture_normal = ExtResource("5_2iq5h")
+texture_normal = ExtResource("5_nx273")
 
 [node name="Sameification Uses" type="Sprite2D" parent="CanvasLayer/Power-ups/Sameification" unique_id=481344227]
 scale = Vector2(0.75, 0.75)
-texture = ExtResource("6_agjoh")
+texture = ExtResource("6_m6qbw")
 
 [node name="Number of Uses" type="Label" parent="CanvasLayer/Power-ups/Sameification/Sameification Uses" unique_id=309798840]
 anchors_preset = 8
@@ -3681,11 +3681,11 @@ offset_top = 488.0
 offset_right = 720.0
 offset_bottom = 680.0
 scale = Vector2(0.25, 0.25)
-texture_normal = ExtResource("7_4i7e0")
+texture_normal = ExtResource("7_3uukb")
 
 [node name="Time Stop Uses" type="Sprite2D" parent="CanvasLayer/Power-ups/Time Stop" unique_id=979233485]
 scale = Vector2(0.75, 0.75)
-texture = ExtResource("6_agjoh")
+texture = ExtResource("6_m6qbw")
 
 [node name="Number of Uses" type="Label" parent="CanvasLayer/Power-ups/Time Stop/Time Stop Uses" unique_id=923007134]
 anchors_preset = 8
@@ -3723,11 +3723,11 @@ offset_top = 584.0
 offset_right = 720.0
 offset_bottom = 776.0
 scale = Vector2(0.25, 0.25)
-texture_normal = ExtResource("8_1wrj7")
+texture_normal = ExtResource("8_1xtgl")
 
 [node name="Slip N\' Slide Uses" type="Sprite2D" parent="CanvasLayer/Power-ups/Slip N\' Slide" unique_id=956771581]
 scale = Vector2(0.75, 0.75)
-texture = ExtResource("6_agjoh")
+texture = ExtResource("6_m6qbw")
 
 [node name="Number of Uses" type="Label" parent="CanvasLayer/Power-ups/Slip N\' Slide/Slip N\' Slide Uses" unique_id=2108227033]
 anchors_preset = 8
@@ -3756,12 +3756,12 @@ anchor_bottom = 9.166667
 theme_override_styles/panel = SubResource("StyleBoxFlat_ow8w2")
 metadata/_edit_use_anchors_ = true
 
-[node name="Power-up Animation" parent="." unique_id=155271994 instance=ExtResource("9_gkews")]
+[node name="Power-up Animation" parent="." unique_id=155271994 instance=ExtResource("9_dj67x")]
 
-[node name="Pause Screen" parent="." unique_id=1168972587 instance=ExtResource("10_ntf3k")]
+[node name="Pause Screen" parent="." unique_id=1168972587 instance=ExtResource("10_apg66")]
 visible = false
 
-[node name="End Screen" parent="." unique_id=739753762 instance=ExtResource("11_0d6li")]
+[node name="End Screen" parent="." unique_id=739753762 instance=ExtResource("11_ck3xv")]
 visible = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=643078471]

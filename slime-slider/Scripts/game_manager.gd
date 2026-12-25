@@ -117,7 +117,6 @@ func _ready() -> void:
 	
 	find_grid_gaps()
 	await spawn_slimes()
-	print(find_disconnected_regions().size())
 	await resolve_matches(false)
 	#if the starting grid has no possible matches
 	await shuffle_if_stuck()
