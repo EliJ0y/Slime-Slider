@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://cltlptpgras6g"]
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://biwv3v8ih3bsr"]
 
-[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_6uysn"]
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_ccyuo"]
 
 [resource]
-script = ExtResource("1_6uysn")
-next_level_path = "uid://ei7wp56720ew"
-slimes_count = 16
-glow_time = 2.0
-pick_glow_interval = 2.25
-level_time = 40.0
-general_matches = 6
+script = ExtResource("1_ccyuo")
+next_level_path = "uid://v8eppedvbxni"
+glow_time = 3.0
+pick_glow_interval = 3.25
+level_time = 45.0
+general_matches = 8
+yellow_matches = 3
 grid_columns = 5
-grid_rows = 6
+grid_rows = 5
 start_spawn_x = 160
-start_spawn_y = 368
+start_spawn_y = 384
 metadata/_custom_type_script = "uid://dw33cjmt772pb"

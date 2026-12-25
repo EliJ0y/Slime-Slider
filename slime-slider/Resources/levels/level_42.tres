@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://dnyiinx0v2dcc"]
+
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_gyh54"]
+
+[resource]
+script = ExtResource("1_gyh54")
+next_level_path = "uid://c45xy1jryc7vk"
+glow_time = 2.0
+pick_glow_interval = 1.0
+level_time = 40.0
+general_matches = 8
+blue_matches = 3
+grid_columns = 5
+grid_rows = 5
+start_spawn_x = 160
+start_spawn_y = 384
+number_of_melting_slimes = 3
+new_mechanic_title = "Melting Slimes"
+new_mechanic_info = "Some levels have melting slimes that cannot be swapped or matched with. You need to reform them by making a match directly near them. Reform all melting slimes to complete the level!"
+metadata/_custom_type_script = "uid://dw33cjmt772pb"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://m3hcbgrett21"]
+
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_wdfxh"]
+
+[resource]
+script = ExtResource("1_wdfxh")
+next_level_path = "uid://s4pk3roa4pxy"
+glow_time = 2.0
+pick_glow_interval = 2.25
+level_time = 30.0
+general_matches = 4
+grid_columns = 5
+grid_rows = 5
+start_spawn_x = 160
+start_spawn_y = 384
+new_mechanic_title = "Disconnected Grid"
+new_mechanic_info = "Some levels will have grids that are disconnected, split completely into different regions that slimes are unable to interact across. Match well in all regions to complete the level!"
+metadata/_custom_type_script = "uid://dw33cjmt772pb"

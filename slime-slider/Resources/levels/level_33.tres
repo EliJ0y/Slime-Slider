@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://de64ywh0pehtg"]
+
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_2onjs"]
+
+[resource]
+script = ExtResource("1_2onjs")
+next_level_path = "uid://dlvwvimkukhro"
+glow_time = 5.0
+pick_glow_interval = 1.5
+level_time = 50.0
+green_matches = 2
+yellow_matches = 2
+purple_matches = 1
+grid_columns = 5
+grid_rows = 6
+start_spawn_x = 160
+start_spawn_y = 368
+metadata/_custom_type_script = "uid://dw33cjmt772pb"
