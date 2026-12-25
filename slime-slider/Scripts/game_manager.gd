@@ -85,12 +85,17 @@ var speed_multiplier = 1.0
 
 var level: String
 
+var melting_slimes_waiting_to_spawn: int
+var matches_since_all_reformed: int
+var matches_without_reform = 0
+
 
 func _ready() -> void:
 	level = get_tree().current_scene.scene_file_path.get_file().get_basename()
 	GlobalAudio.play_music(bg_music, 5.0)
 	time_left = level_settings.level_time
 	pause_screen.level_paused.connect(pause)
+	melting_slimes_waiting_to_spawn = level_settings.number_of_melting_slimes_spawning
 	$"../CanvasLayer/Time Left Value".text = str(time_left)
 	$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches) + " Matches Left!"
 	$"../CanvasLayer/Highscore".text = "Extra Matches Highscore: " + str(LevelHighscores.get_highscores(level))
@@ -169,8 +174,8 @@ func _process(delta: float) -> void:
 			$"../CanvasLayer/Objective Label".text = str(level_settings.general_matches - general_matches_made) + " Matches Left!"
 		elif not colour_goals_met():
 			$"../CanvasLayer/Objective Label".text = "Colour Matches Left!"
-		elif melting_slimes_left() > 0:
-			$"../CanvasLayer/Objective Label".text = str(melting_slimes_left()) + " Still Melting!"
+		elif melting_slimes_left() > 0 or melting_slimes_waiting_to_spawn > 0:
+			$"../CanvasLayer/Objective Label".text = str(melting_slimes_left() + melting_slimes_waiting_to_spawn) + " Still Melting!"
 		else: 
 			$"../CanvasLayer/Objective Label".text = str(general_matches_made - level_settings.general_matches) + " Extra Matches!"
 	win_or_lose()
@@ -347,19 +352,39 @@ func pick_melting_slimes():
 	if level_settings.melting_slimes.is_empty():
 		var possible_slimes = slimes.duplicate()
 		possible_slimes.shuffle()
-		for i in level_settings.number_of_melting_slimes:
+		for i in (level_settings.number_of_melting_slimes - level_settings.number_of_melting_slimes_spawning):
 			possible_slimes[i].set_melting_slime(true)
 
-func reform_melting_slimes(matched_slimes: Array):
+func reform_melting_slimes(matched_slimes: Array) -> bool:
+	var reformed = false
 	for slime in matched_slimes:
+		#possible to be counted in a match due to powrups
+		if slime.is_melting:
+			reformed = true
 		var cell = cell_of(slime)
 		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var neighbouring_slime = slime_at(cell + direction)
 			if neighbouring_slime != null and neighbouring_slime.is_melting:
 				neighbouring_slime.set_melting_slime(false)
+				reformed = true
+	return reformed
 
 func melting_slimes_left() -> int:
 	return (slimes.filter(func(s): return s.is_melting)).size()
+
+func spread_melting_slimes():
+	var melting_slimes = slimes.filter(func(s): return s.is_melting)
+	for slime in melting_slimes:
+		var options_to_spread = []
+		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var neighbouring_slime = slime_at(cell_of(slime) + direction)
+			if neighbouring_slime != null and not neighbouring_slime.is_melting:
+				options_to_spread.append(neighbouring_slime)
+		if not options_to_spread.is_empty():
+			var chosen_to_spread = options_to_spread.pick_random()
+			chosen_to_spread.set_melting_slime(true)
+			if chosen_to_spread.is_glowing:
+				chosen_to_spread.slime_stop_glowing()
 
 
 func find_matches() -> Array:
@@ -468,7 +493,12 @@ func resolve_matches(award_powerups: bool = true):
 		#moved here as some powerups/effects provide bonus matches
 		update_highscore_label()
 		play_match_sound(earned_powerups)
-		reform_melting_slimes(matched_slimes)
+		if melting_slimes_left() == 0 and melting_slimes_waiting_to_spawn > 0:
+				matches_since_all_reformed += matched_slimes_groups.size()
+		if reform_melting_slimes(matched_slimes):
+			matches_without_reform = 0
+		elif melting_slimes_left() > 0:
+			matches_without_reform += matched_slimes_groups.size()
 		
 		await fade_out_slimes(matched_slimes)
 		drop_slimes()
@@ -476,6 +506,11 @@ func resolve_matches(award_powerups: bool = true):
 		respawn_slimes()
 		await wait(fade_time)
 		matched_slimes_groups = find_matches()
+	
+	var limit = level_settings.nonreform_matches_before_spreading
+	if limit > 0 and matches_without_reform >= limit:
+		spread_melting_slimes()
+		matches_without_reform = 0
 	
 	#give control back since the grid is done changing
 	if controlled_slime != null:
@@ -539,6 +574,9 @@ func drop_slimes():
 			lowest_row -= 1
 
 func respawn_slimes():
+	var spawn_melting_slimes = (melting_slimes_left() == 0 and melting_slimes_waiting_to_spawn > 0 and matches_since_all_reformed >= level_settings.matches_before_melting_slimes_spawn)
+	var new_slimes = []
+	
 	for column in grid.size():
 		for row in grid[column].size():
 			#checks if the position is empty and not a gap
@@ -546,8 +584,17 @@ func respawn_slimes():
 				#then creates a new slime for that position
 				var new_slime = create_slime(column, row)
 				grid[column][row] = new_slime
+				new_slimes.append(new_slime)
 				new_slime.modulate.a = 0.0
 				create_tween().tween_property(new_slime, "modulate:a", 1.0, fade_time)
+	
+	if spawn_melting_slimes:
+		new_slimes.shuffle()
+		var possible_melting_slimes = mini(melting_slimes_waiting_to_spawn, new_slimes.size())
+		for i in possible_melting_slimes:
+			new_slimes[i].set_melting_slime(true)
+			melting_slimes_waiting_to_spawn -= 1
+		matches_since_all_reformed = 0
 
 
 #Grid shuffle code
@@ -1113,7 +1160,7 @@ func win_or_lose():
 		pause_screen.escape_button.visible = false
 		
 		level_ended = true
-		if general_matches_made >= level_settings.general_matches and colour_goals_met() and melting_slimes_left() == 0:
+		if general_matches_made >= level_settings.general_matches and colour_goals_met() and melting_slimes_left() == 0 and melting_slimes_waiting_to_spawn == 0:
 			var extra_matches = general_matches_made - level_settings.general_matches
 			var new_highscore = LevelHighscores.increase_highscore(level, extra_matches)
 			LevelHighscores.unlock_next_level(level.trim_prefix("level_").to_int())
