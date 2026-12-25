@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://bq10algt40pgl"]
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://bh2uce0t5xcq1"]
 
 [ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_ixx0w"]
 
 [resource]
 script = ExtResource("1_ixx0w")
-next_level_path = "uid://cc6e86a2nksd2"
-slimes_count = 16
+next_level_path = "uid://bkyna5kp7v7p5"
 glow_time = 2.0
 pick_glow_interval = 2.25
-level_time = 60.0
-general_matches = 10
+level_time = 65.0
+green_matches = 1
+blue_matches = 2
+yellow_matches = 3
+red_matches = 4
+purple_matches = 5
 grid_columns = 5
 grid_rows = 5
 start_spawn_x = 160
