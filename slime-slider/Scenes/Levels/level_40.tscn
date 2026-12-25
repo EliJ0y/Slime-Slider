@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://50iagn18g2o4" path="res://Assets/BaseSet.png" id="1_6dyo3"]
 [ext_resource type="PackedScene" uid="uid://dwabxrcbtrokp" path="res://Scenes/game_manager.tscn" id="2_sj2q1"]
-[ext_resource type="Resource" uid="uid://v2uec4ngfkjs" path="res://Resources/levels/level_30.tres" id="3_fxggu"]
+[ext_resource type="Resource" uid="uid://v2uec4ngfkjs" path="res://Resources/levels/level_40.tres" id="3_fxggu"]
 [ext_resource type="PackedScene" uid="uid://cvw7bd2cukk73" path="res://Scenes/UI/colour_match_goals.tscn" id="4_l333o"]
 [ext_resource type="Texture2D" uid="uid://wudyon7726yy" path="res://Assets/sameification-icon.png" id="5_3gi51"]
 [ext_resource type="Texture2D" uid="uid://b7b7nl2v8ynm4" path="res://Assets/powerup-uses-circle.png" id="6_1582r"]
@@ -3570,7 +3570,7 @@ bg_color = Color(0.5529412, 0.99607843, 0.827451, 0.19607843)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_irbcr"]
 bg_color = Color(0.9254902, 0.8627451, 0.25882354, 0.3137255)
 
-[node name="Level 30" type="Node2D" unique_id=1685067880]
+[node name="Level 40" type="Node2D" unique_id=1685067880]
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=670428057]
 position = Vector2(-320, 144)

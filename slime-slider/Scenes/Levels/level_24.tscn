@@ -3643,6 +3643,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Colour Match Goals" parent="CanvasLayer" unique_id=399164877 instance=ExtResource("4_wk0iw")]
+visible = false
 position = Vector2(16, 48)
 
 [node name="Power-ups" type="Node2D" parent="CanvasLayer" unique_id=529522996]

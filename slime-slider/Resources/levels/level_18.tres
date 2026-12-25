@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_832s8")
-next_level_path = "uid://bgce00w1b2f0"
+next_level_path = "uid://cc6e86a2nksd2"
 glow_time = 3.0
 pick_glow_interval = 2.0
 level_time = 40.0
