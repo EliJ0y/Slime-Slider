@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_plxxj")
+next_level_path = "uid://btosm5bh81uuw"
 glow_time = 2.0
 pick_glow_interval = 1.0
-level_time = 45.0
+level_time = 60.0
 general_matches = 6
 grid_columns = 5
 grid_rows = 6

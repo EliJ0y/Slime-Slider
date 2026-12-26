@@ -1,6 +1,7 @@
 extends Node
 
 const save_path = "user://highscores.cfg"
+var completed_levels: Dictionary = {}
 var level_highscores: Dictionary = {}
 var current_level = 1
 
@@ -21,9 +22,11 @@ func increase_highscore(level: String, extra_matches: int) -> bool:
 
 func save_highscores():
 	var config_file = ConfigFile.new()
+	config_file.set_value("progress", "current_level", current_level)
 	for level in level_highscores:
-		config_file.set_value("progress", "current_level", current_level)
 		config_file.set_value("level_highscores", level, level_highscores[level])
+	for level in completed_levels:
+		config_file.set_value("completed_levels", level, completed_levels[level])
 	config_file.save(save_path)
 
 func load_highscores():
@@ -33,6 +36,8 @@ func load_highscores():
 	current_level = config_file.get_value("progress", "current_level", 1)
 	for level in config_file.get_section_keys("level_highscores"):
 		level_highscores[level] = config_file.get_value("level_highscores", level)
+	for level in config_file.get_section_keys("completed_levels"):
+		completed_levels[level] = config_file.get_value("completed_levels", level, false)
 
 func unlock_next_level(completed_level: int):
 	if completed_level == current_level:

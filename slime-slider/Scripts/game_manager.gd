@@ -107,13 +107,14 @@ func _ready() -> void:
 	update_powerups_ui()
 	
 	#info pop up for new mechanics
-	if level_settings.new_mechanic_title != "":
-		showing_info = true
-		var popup = info_screen.instantiate()
-		add_child(popup)
-		popup.show_info(level_settings.new_mechanic_title, level_settings.new_mechanic_info)
-		await popup.closed
-		showing_info = false
+	if not LevelHighscores.completed_levels.get(level, false):
+		if level_settings.new_mechanic_title != "":
+			showing_info = true
+			var popup = info_screen.instantiate()
+			add_child(popup)
+			popup.show_info(level_settings.new_mechanic_title, level_settings.new_mechanic_info)
+			await popup.closed
+			showing_info = false
 	
 	find_grid_gaps()
 	await spawn_slimes()
@@ -384,6 +385,51 @@ func spread_melting_slimes():
 			chosen_to_spread.set_melting_slime(true)
 			if chosen_to_spread.is_glowing:
 				chosen_to_spread.slime_stop_glowing()
+
+#to fix melting slimes being counted as matchable when checking to shuffle
+#healthy slimes temp set to the same colour, checks if theres any lines of 3
+func can_ever_match(region: Array) -> bool:
+	var same_colours: Array = []
+	same_colours.resize(region.size())
+	same_colours.fill(0)
+	return grid_has_match(get_colours_of_a_region(region, same_colours))
+
+func fix_blocked_region(region: Array, regions: Array) -> bool:
+	var changed = false
+	while not can_ever_match(region):
+		var melting_slimes = region.map(slime_at).filter(func(s): return s != null and s.is_melting)
+		if melting_slimes.is_empty():
+			break
+		
+		#test which melting slime to reform
+		var reformed = melting_slimes.pick_random()
+		for slime in melting_slimes:
+			slime.is_melting = false
+			var fixes = can_ever_match(region)
+			slime.is_melting = true
+			if fixes:
+				reformed = slime
+				break
+		
+		reformed.set_melting_slime(false)
+		move_melting_slimes_elsewhere(reformed, region, regions)
+		changed = true
+	return changed
+
+func move_melting_slimes_elsewhere(reformed, stuck_region: Array, regions: Array):
+	var possible_slimes = slimes.filter(func(s): return s != reformed and not s.is_melting and not s.is_locked and (regions.size() == 1 or not stuck_region.has(cell_of(s))))
+	possible_slimes.shuffle()
+	
+	for slime in possible_slimes:
+		var home = regions.filter(func(r): return r.has(cell_of(slime)))[0]
+		slime.is_melting = true
+		var safe = can_ever_match(home)
+		slime.is_melting = false
+		if safe:
+			slime.set_melting_slime(true)
+			if slime.is_glowing:
+				slime.slime_stop_glowing()
+			return
 
 
 func find_matches() -> Array:
@@ -662,7 +708,7 @@ func swap_colours(colours: Array, c1: int, r1: int, c2: int, r2: int):
 	colours[c2][r2] = temp
 
 #do a Breadth First Search to check for possible matches
-func grid_has_possible_match(colours: Array, max_swaps: int = 4) -> bool:
+func grid_has_possible_match(colours: Array, max_swaps: int = 3) -> bool:
 	var queue: Array = []
 	var visited: Dictionary = {}
 	
@@ -785,15 +831,20 @@ func shuffle_if_stuck():
 	
 	var regions = find_disconnected_regions()
 	var fully_connected_board = regions.size() == 1
+	var repaired = []
+	for region in regions:
+		if fix_blocked_region(region, regions):
+			repaired.append(region)
+	
 	for region in regions:
 		if fully_connected_board:
 			checking_grid = true
 			display_checking_text = false
 			display_checking_text_after_delay()
-		var possible_matches = await grid_has_possible_match(get_colours_of_a_region(region), 4)
+		var possible_matches = await grid_has_possible_match(get_colours_of_a_region(region), 3)
 		checking_grid = false
 		display_checking_text = false
-		if not possible_matches:
+		if region in repaired or not possible_matches:
 			await shuffle_region(region, fully_connected_board)
 
 func shuffle_region(region: Array, fully_connected_board: bool):
@@ -820,14 +871,14 @@ func shuffle_region(region: Array, fully_connected_board: bool):
 	
 	var colour_list = targets.map(func(s): return s.slime_colour)
 	var found_new_good_arrangement = false
-	for attempt in 100:
+	for attempt in 500:
 		colour_list = colour_list.map(func(c): return randi_range(0, 4))
 		var colours = get_colours_of_a_region(region, colour_list)
 		#dont want an instant match
 		if grid_has_match(colours):
 			continue
 		#successful if theres possible moves
-		if await grid_has_possible_match(colours, 4):
+		if await grid_has_possible_match(colours, 3):
 			found_new_good_arrangement = true
 			break
 	
@@ -1162,6 +1213,8 @@ func win_or_lose():
 		if general_matches_made >= level_settings.general_matches and colour_goals_met() and melting_slimes_left() == 0 and melting_slimes_waiting_to_spawn == 0:
 			var extra_matches = general_matches_made - level_settings.general_matches
 			var new_highscore = LevelHighscores.increase_highscore(level, extra_matches)
+			LevelHighscores.completed_levels[level] = true
+			LevelHighscores.save_highscores()
 			LevelHighscores.unlock_next_level(level.trim_prefix("level_").to_int())
 			level_won.emit(level_settings.next_level_path, extra_matches, LevelHighscores.get_highscores(level), new_highscore)
 		else:

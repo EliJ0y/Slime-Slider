@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_sgbfu")
-next_level_path = "uid://bbsldyww25100"
+next_level_path = "uid://btosm5bh81uuw"
 glow_time = 2.5
-pick_glow_interval = 2.75
+pick_glow_interval = 2.5
 level_time = 50.0
 yellow_matches = 1
 red_matches = 1

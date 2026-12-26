@@ -4,7 +4,7 @@ extends Control
 var page = 1
 var pages = 2
 var levels_per_page = 24
-var total_levels = 30
+var total_levels = 55
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

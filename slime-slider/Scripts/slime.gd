@@ -38,6 +38,7 @@ func _ready() -> void:
 	$"Slime Sprite".texture = slime_colours[slime_colour]
 	set_physics_process(false)
 	$"White Border".visible = false
+	$"Black Border".visible = false
 	
 	glow_timer = Timer.new()
 	glow_timer.one_shot = true
@@ -142,6 +143,7 @@ func on_slime_selected():
 
 func unselect_slime():
 	slime_selected = false
+	$"Black Border".visible = false
 	set_physics_process(false)
 
 func _physics_process(delta: float) -> void:
