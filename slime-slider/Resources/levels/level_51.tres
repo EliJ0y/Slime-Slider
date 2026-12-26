@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://bmki4n3jbhe0h"]
+
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_f0836"]
+
+[resource]
+script = ExtResource("1_f0836")
+next_level_path = "uid://b7dje535jk6te"
+glow_time = 2.0
+pick_glow_interval = 2.25
+level_time = 50.0
+general_matches = 8
+grid_columns = 5
+grid_rows = 6
+start_spawn_x = 160
+start_spawn_y = 368
+number_of_melting_slimes = 4
+nonreform_matches_before_spreading = 2
+metadata/_custom_type_script = "uid://dw33cjmt772pb"

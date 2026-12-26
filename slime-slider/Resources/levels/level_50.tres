@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="levels_resource" format=3 uid="uid://buaxn7xymxnxd"]
+
+[ext_resource type="Script" uid="uid://dw33cjmt772pb" path="res://Scripts/levels_resource.gd" id="1_wr8gy"]
+
+[resource]
+script = ExtResource("1_wr8gy")
+next_level_path = "uid://p6411403goi6"
+glow_time = 3.5
+pick_glow_interval = 2.25
+level_time = 30.0
+grid_columns = 5
+grid_rows = 6
+start_spawn_x = 160
+start_spawn_y = 368
+number_of_melting_slimes = 4
+nonreform_matches_before_spreading = 1
+new_mechanic_title = "Spreading Melting Slimes"
+new_mechanic_info = "Uh oh, melting slimes can spread melty-ness to neighbouring slimes after a set number of watches without reforming any. Keep up with reforming to complete the level!"
+metadata/_custom_type_script = "uid://dw33cjmt772pb"
